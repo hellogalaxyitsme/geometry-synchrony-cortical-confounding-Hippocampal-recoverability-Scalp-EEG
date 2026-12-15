@@ -13,6 +13,7 @@ import csv
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import sys
 import traceback
@@ -450,8 +451,8 @@ def _fast_patient_equal_thresholds(
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=Path, default=PROJECT_ROOT / "configs/priority7b_cortical_method_control_v2.json")
-    parser.add_argument("--ccep-root", type=Path, default=Path("<DATA_ROOT>/ccepcoreg"))
-    parser.add_argument("--audit", type=Path, default=Path("<DERIVATIVES_ROOT>/ccepcoreg_priority6_status_v1/input_audit_v3.json"))
+    parser.add_argument("--ccep-root", type=Path, default=Path(os.environ.get("HIPP_DATA_ROOT", "source_data")) / "ccepcoreg")
+    parser.add_argument("--audit", type=Path, default=Path(os.environ.get("HIPP_DERIVATIVES_ROOT", "derivatives")) / "ccepcoreg_priority6_status_v1/input_audit_v3.json")
     parser.add_argument("--frozen-consensus", type=Path, default=PROJECT_ROOT / "results/priority7b_v2_template_consensus_session_scores.csv")
     parser.add_argument("--ccep-anatomy-csv", type=Path, default=None)
     parser.add_argument("--output", type=Path, required=True)

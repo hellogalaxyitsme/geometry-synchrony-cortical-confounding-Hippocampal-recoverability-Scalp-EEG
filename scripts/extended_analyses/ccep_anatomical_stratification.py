@@ -10,6 +10,7 @@ from collections import Counter, defaultdict
 import csv
 from datetime import datetime, timezone
 import json
+import os
 import math
 from pathlib import Path
 import sys
@@ -324,11 +325,11 @@ def _eval_p6_subset(
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--ccep-root", type=Path, default=Path("<DATA_ROOT>/ccepcoreg"))
-    parser.add_argument("--audit", type=Path, default=Path("<DERIVATIVES_ROOT>/ccepcoreg_priority6_status_v1/input_audit_v3.json"))
-    parser.add_argument("--hcp-root", type=Path, default=Path("<DATA_ROOT>/HCP_YA_2025/ExtractedStructuralRecommended"))
+    parser.add_argument("--ccep-root", type=Path, default=Path(os.environ.get("HIPP_DATA_ROOT", "source_data")) / "ccepcoreg")
+    parser.add_argument("--audit", type=Path, default=Path(os.environ.get("HIPP_DERIVATIVES_ROOT", "derivatives")) / "ccepcoreg_priority6_status_v1/input_audit_v3.json")
+    parser.add_argument("--hcp-root", type=Path, default=Path(os.environ.get("HIPP_DATA_ROOT", "source_data")) / "hcp_ya")
     parser.add_argument("--subjects-file", type=Path, default=PROJECT_ROOT / "configs/hcp_ya_50_subjects.txt")
-    parser.add_argument("--p6-session-csv", type=Path, default=Path("<DERIVATIVES_ROOT>/priority6_ccepcoreg_v1_1/full/summary/session_consensus.csv"))
+    parser.add_argument("--p6-session-csv", type=Path, default=Path(os.environ.get("HIPP_DERIVATIVES_ROOT", "derivatives")) / "priority6_ccepcoreg_v1_1/full/summary/session_consensus.csv")
     parser.add_argument("--p7b-consensus-csv", type=Path, default=PROJECT_ROOT / "results/priority7b_v2_template_consensus_session_scores.csv")
     parser.add_argument("--p7b-patient-csv", type=Path, default=PROJECT_ROOT / "results/priority7b_v2_patient_metrics.csv")
     parser.add_argument("--output", type=Path, required=True)

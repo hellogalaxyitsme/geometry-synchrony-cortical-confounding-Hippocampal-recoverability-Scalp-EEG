@@ -20,6 +20,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 import csv
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import sys
 from typing import Any
@@ -230,21 +231,25 @@ def _run_pair(args_tuple: tuple[str, str, dict[str, Any], dict[str, Any], Path, 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
+    deriv = Path(os.environ.get("HIPP_DERIVATIVES_ROOT", "derivatives"))
+    parser.add_argument("--config", type=Path, default=PROJECT_ROOT / "configs/priority7b_cortical_method_control_v2.json")
+    parser.add_argument("--ica-cache-dir", type=Path, default=deriv / "extended_analyses_outputs/fastica_ablation/session_ica_cache")
+    parser.add_argument("--ccep-anatomy-csv", type=Path, default=deriv / "extended_analyses_outputs/ccep_stratification/ccep_323_sessions_anatomy.csv")
     parser.add_argument("--workers", type=int, default=24)
     parser.add_argument("--out-dir", type=Path, required=True)
     args = parser.parse_args()
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
-    config = json.loads((PROJECT_ROOT / "configs/priority7b_cortical_method_control_v2.json").read_text(encoding="utf-8"))
+    config = json.loads(args.config.read_text(encoding="utf-8"))
     subjects = [s.strip() for s in (PROJECT_ROOT / str(config["hcp_subjects_file"])).read_text(encoding="utf-8").splitlines() if s.strip()]
     mapping = anatomy_derangement(subjects, int(config["cross_anatomy"]["cyclic_offset"]))
     pairs = [(d, mapping[d]) for d in subjects]
     cache_root = Path(config["priority6_root"]) / "cache"
     cache_report = json.loads((cache_root / "cache_report.json").read_text(encoding="utf-8"))
-    ica_cache_dir = Path("<DERIVATIVES_ROOT>/extended_analyses_outputs/fastica_ablation/session_ica_cache")
+    ica_cache_dir = args.ica_cache_dir
 
     # Load anatomy metadata for extra-mesial gray-gray subset (n=112)
-    anat_csv = Path("<DERIVATIVES_ROOT>/extended_analyses_outputs/ccep_stratification/ccep_323_sessions_anatomy.csv")
+    anat_csv = args.ccep_anatomy_csv
     extra_mesial_gr_gr: set[str] = set()
     with anat_csv.open("r", encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
