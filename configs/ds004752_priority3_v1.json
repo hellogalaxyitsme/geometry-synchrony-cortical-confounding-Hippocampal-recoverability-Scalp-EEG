@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "protocol": "HIPP-DS004752-EMPIRICAL-v1",
+  "dataset_root": "<DATA_ROOT>/ds004752",
+  "input_audit": "<DERIVATIVES_ROOT>/ds004752_priority3_status_v1/input_audit_hashed_v1.json",
+  "input_audit_sha256": "32bedd84e9af253ec66a078a1c0bf3d56f491736fd9532ffe2784fed2dceb529",
+  "output_root": "<DERIVATIVES_ROOT>/ds004752_priority3_v1",
+  "status_root": "<DERIVATIVES_ROOT>/ds004752_priority3_status_v1",
+  "hcp_subjects_file": "configs/hcp_ya_50_subjects.txt",
+  "hcp_subjects_file_sha256": "871f1655d334fdbe85ba111f072117b443d55b691e798234ae8c1ed997c25f06",
+  "hcp_hippunfold_forward_root": "<DERIVATIVES_ROOT>/hcp_hippunfold_forward_v1_1",
+  "hcp_legacy_forward_root": "<DERIVATIVES_ROOT>/hcp_forward_population_v3_1_r2",
+  "mne_image": "hipp-source/mne-bem:1.10.2-r2",
+  "mne_image_id": "sha256:899192533f0601958300ccbfd009e7afc1c15825b035e7552a7008b01f62528a",
+  "eligible_subjects": [
+    "sub-01", "sub-02", "sub-03", "sub-04", "sub-05", "sub-06", "sub-07",
+    "sub-08", "sub-09", "sub-10", "sub-11", "sub-12", "sub-14", "sub-15"
+  ],
+  "excluded_subjects": {
+    "sub-13": "no atlas-labelled Hipp contact with an adjacent shaft contact"
+  },
+  "primary_scalp_channels": ["A1", "A2", "C3", "C4", "F3", "F4", "O1", "O2"],
+  "trial_selection": {
+    "correct_only": true,
+    "artifact_code": 0,
+    "maintenance_window_seconds": [2.0, 5.0],
+    "minimum_trials_per_session_set_size_stratum": 6,
+    "lower_label_quantile": 0.3333333333333333,
+    "upper_label_quantile": 0.6666666666666666,
+    "exclude_middle_quantile": true
+  },
+  "signal": {
+    "theta_band_hz": [4.0, 8.0],
+    "broadband_hz": [1.0, 30.0],
+    "butterworth_order": 4,
+    "scalp_reference": "common_average_of_primary_eight",
+    "scalp_feature": "per_channel_log_theta_to_broadband_power_ratio",
+    "depth_derivation": "local_adjacent_bipolar",
+    "depth_session_score": "median_robust_z_log_theta_power_across_hippocampal_pairs",
+    "dominant_contact": "maximum_robust_z_log_theta_power"
+  },
+  "forward_predictor": {
+    "source_model": "HCP50_HippUnfold_laminar_midthickness",
+    "electrodes": "primary_eight_restricted_from_registered_standard_1005",
+    "reference": "common_average_of_primary_eight",
+    "source_support": "unilateral_intrinsic_AP_patch_centered_at_contact_MNI_y_quantile",
+    "primary_extent_fraction": 0.25,
+    "sensitivity_extent_fractions": [0.05, 0.10, 0.25, 0.50],
+    "phase_model": "zero_phase_within_patch",
+    "contact_AP_winsor_quantiles": [0.05, 0.95],
+    "population_summary": "median_log_sensor_rms_gain_across_50_HCP_anatomies"
+  },
+  "validation": {
+    "outer_split": "leave_one_patient_out",
+    "inner_split": "leave_one_training_patient_out",
+    "no_random_epoch_splits": true,
+    "sessionwise_scaling": "label_blind_robust_median_MAD",
+    "classifier": "closed_form_shrinkage_LDA",
+    "shrinkage_grid": [0.0, 0.01, 0.10, 0.50, 1.0],
+    "primary_detection_endpoint": "macro_patient_AUC",
+    "primary_prediction_endpoint": "Spearman_patient_median_forward_gain_vs_patient_AUC",
+    "secondary_prediction_endpoint": "within_session_high_event_forward_gain_vs_heldout_score",
+    "permutation_replicates": 10000,
+    "circular_shift_replicates": 200,
+    "bootstrap_replicates": 10000,
+    "master_seed": 20260830
+  },
+  "negative_controls": {
+    "circular_label_shift_within_session": true,
+    "patient_block_permutation_for_forward_association": true
+  },
+  "minimum_pilot_subjects": ["sub-01", "sub-02"],
+  "runtime_network": "none",
+  "participants_tsv_may_be_read": false,
+  "heldout_ieeg_waveform_may_enter_scalp_model": false,
+  "individual_patient_forward_model_available": false,
+  "shared_storage_touched": false,
+  "implementation_sha256": {
+    "empirical/priority3.py": "97f37e3cbcce051ee550a362185da4c55e23564f82964fc10ac41bbdf0fd7d73",
+    "scripts/build_ds004752_priority3.py": "bf08250f5d17946dceab2a33065a784087142a3fa1f243456810c85a367a7d36",
+    "scripts/run_priority3_pipeline.py": "a5ec032199ce658c1491138292596ce71b8fa55e5b7fd98c525504bb786766e4",
+    "scripts/run_priority3_empirical_tests.py": "e811130777727ddb5f4247412c55872649623ea93d53b1a7350ced041bc42361",
+    "scripts/audit_priority3_results.py": "c3018401065000fa2a3c21124354ed59e0ddd5b1c48beed0161452b3d6a2f0e2",
+    "ds004752_priority3_protocol.md": "570cd50d7826c69ccf7c4bef9fbd6428c7fdc35b43ef48ce8783c94fc2d4231e"
+  }
+}

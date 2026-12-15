@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "protocol": "HIPP-HCP-HIPPUNFOLD-v1",
+  "subjects_file": "configs/hcp_ya_50_subjects.txt",
+  "subjects_file_sha256": "871f1655d334fdbe85ba111f072117b443d55b691e798234ae8c1ed997c25f06",
+  "input_root": "<DATA_ROOT>/HCP_YA_2025/ExtractedStructuralRecommended",
+  "bids_root": "<DERIVATIVES_ROOT>/hippunfold_hcp50_bids_v1",
+  "output_root": "<DERIVATIVES_ROOT>/hippunfold_hcp50_v2_0_0",
+  "cache_root": "<DERIVATIVES_ROOT>/hippunfold_cache_v2_0_0",
+  "status_root": "<DERIVATIVES_ROOT>/hippunfold_hcp50_status_v1",
+  "bem_root": "<DERIVATIVES_ROOT>/hcp_bem_solution_gate_v3_1",
+  "old_forward_root": "<DERIVATIVES_ROOT>/hcp_forward_population_v3_1_r2",
+  "new_forward_root": "<DERIVATIVES_ROOT>/hcp_hippunfold_forward_v1_1",
+  "comparison_root": "<DERIVATIVES_ROOT>/hcp_hippunfold_comparison_v1_1",
+  "container_image": "sha256:ba8059f0e797d3db547183a681b10148066e8381e52b31625f06e66e15f6f1ad",
+  "container_image_tag": "hipp-source/hippunfold:2.0.0-ba8059f0",
+  "container_manifest_digest": "sha256:ba8059f0e797d3db547183a681b10148066e8381e52b31625f06e66e15f6f1ad",
+  "container_image_id": "sha256:ba8059f0e797d3db547183a681b10148066e8381e52b31625f06e66e15f6f1ad",
+  "container_upstream_config_digest": "sha256:beb9f3b1a5707f72d4db46482de7cd859252de23cd3fd12434b1b644ab87a916",
+  "resources": {
+    "T1T2w_model": {
+      "url": "https://zenodo.org/records/4508747/files/trained_model.3d_fullres.Task103_hcp1200_T1T2w.nnUNetTrainerV2.model_best.tar",
+      "bytes": 2450933760,
+      "md5": "6ed2a35b6d9938992cfa1148ed890dea",
+      "sha256": "73e1c3c3b304fd8fa7765817b855f8d3b304c8f7e37cb267b6ac796132177fb1"
+    },
+    "multihist7_atlas": {
+      "url": "https://zenodo.org/records/18451323/files/tpl-multihist7_flatdir.zip",
+      "bytes": 7342874,
+      "md5": "ac5300f0b2c760f47309eda668224422",
+      "sha256": "359a9ac90fb0f23877bf77ced015924c7a47147d0f6a99f107d71292c807dd2b"
+    },
+    "CITI168_template": {
+      "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395bf0282745121fb86a93/?zip=",
+      "osf_object": "65395bf0282745121fb86a93",
+      "bytes": 87793346,
+      "sha256": "1996ffc5b77c42f7c2318fd02ee46e0606974a585116c4ea12396dcf42c6c2bd"
+    },
+    "upenn_template": {
+      "url": "https://files.ca-1.osf.io/v1/resources/v8acf/providers/osfstorage/65395c1613d27b122a94ca09/?zip=",
+      "osf_object": "65395c1613d27b122a94ca09",
+      "bytes": 2944593,
+      "sha256": "2d72e741682cb724a508b65de6c4d55f98870e9348de51cf7e7934dd7285a54c"
+    }
+  },
+  "mne_image": "hipp-source/mne-bem:1.10.2-r2",
+  "mne_image_id": "sha256:899192533f0601958300ccbfd009e7afc1c15825b035e7552a7008b01f62528a",
+  "hippunfold_version": "2.0.0",
+  "modality": "T1w",
+  "nnunet_model": "T1T2w",
+  "t1_reg_template": false,
+  "generate_myelin_map": true,
+  "snakemake_group_rules_file": "configs/hippunfold_v2_grouped_rules.txt",
+  "snakemake_group_rules_file_sha256": "ebd281594812fea692ec1134775dc204737755f60253507706f95a0185d49f49",
+  "snakemake_group_rule_count": 126,
+  "snakemake_group_declaration_count": 127,
+  "skip_preproc": true,
+  "skip_coreg": true,
+  "output_space": "T1w",
+  "surface_density": "8k",
+  "laminar_coordinate_method": "equivol",
+  "autotop_labels": ["hipp", "dentate"],
+  "primary_source_label": "hipp",
+  "dentate_policy": "generated and audited as a separate topology; excluded from the primary CA/subiculum forward operator",
+  "source_adapter_revision": 2,
+  "midthickness_segment_policy": "audit projection statistics; official midthickness need not lie on the vertexwise inner-to-outer segment",
+  "zero_measure_vertex_policy": "exclude vertices with zero midthickness quadrature area; report exact counts and indices; do not repair coordinates",
+  "montage": "standard_1005",
+  "normal_bin_width": 0.5,
+  "source_levels": [
+    {"name": "coarse", "hippocampal_spatial_bin_mm": 8.0},
+    {"name": "medium", "hippocampal_spatial_bin_mm": 4.0},
+    {"name": "reference", "hippocampal_spatial_bin_mm": 2.0}
+  ],
+  "standardized_noise_fraction": 0.1,
+  "pilot_subjects": ["100610", "101006", "110613", "898176", "987983"],
+  "container": {
+    "cores": 24,
+    "memory": "110g",
+    "pids_limit": 4096,
+    "gpus": "all",
+    "network": "none",
+    "bids_mount": "read-only",
+    "output_mount": "read-write",
+    "cache_mount": "read-write"
+  },
+  "pilot_gate": {
+    "required_subjects": 5,
+    "require_bilateral_surfaces": true,
+    "require_dentate_separation": true,
+    "require_exact_surface_topology_correspondence": true,
+    "require_all_sources_inside_inner_skull": true,
+    "require_finite_full_rank_forward": true,
+    "require_paired_old_new_metrics": true,
+    "prohibit_outcome_adaptive_subject_replacement": true
+  },
+  "full_50_authorized_only_after_pilot_gate": true,
+  "physiological_inference_authorized": false,
+  "shared_storage_touched": false
+}

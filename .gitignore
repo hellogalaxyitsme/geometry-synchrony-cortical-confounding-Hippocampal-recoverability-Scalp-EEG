@@ -13,10 +13,6 @@ source_data/
 data_root/
 tools/
 
-# Frozen study configurations are distributed with the controlled reproduction bundle.
-configs/*
-!configs/phase_ensembles_v1.json
-
 # Local run artefacts
 *.log
 tmp/

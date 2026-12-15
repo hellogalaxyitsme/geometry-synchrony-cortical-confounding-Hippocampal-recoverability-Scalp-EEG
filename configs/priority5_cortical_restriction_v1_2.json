@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "protocol": "HIPP-CORTICAL-RESTRICTION-LADDER-v1",
+  "execution_revision": "v1_2",
+  "subjects_file": "configs/hcp_ya_50_subjects.txt",
+  "subjects_file_sha256": "871f1655d334fdbe85ba111f072117b443d55b691e798234ae8c1ed997c25f06",
+  "priority2_summary": "<DERIVATIVES_ROOT>/hcp_hippunfold_ensembles_status_v1_1/full50_summary.json",
+  "priority2_summary_sha256": "df24f8e38a953108d92953db0de8ea39fa32555288edc9f458a51ea367eebe5a",
+  "priority2_status": "<DERIVATIVES_ROOT>/hcp_hippunfold_ensembles_status_v1_1/priority2_pipeline_status.json",
+  "priority2_status_sha256": "68e3ba6e59af3b370abfa9759a59c1afa1695c0c32e5109ee2d74f81b004f0d4",
+  "hippunfold_forward_root": "<DERIVATIVES_ROOT>/hcp_hippunfold_forward_v1_1",
+  "cortical_forward_root": "<DERIVATIVES_ROOT>/hcp_forward_population_v3_1_r2",
+  "priority2_ensemble_root": "<DERIVATIVES_ROOT>/hcp_hippunfold_ensembles_v1_1",
+  "ds004752_root": "<DATA_ROOT>/ds004752",
+  "output_root": "<DERIVATIVES_ROOT>/priority5_cortical_restriction_v1_2",
+  "status_root": "<DERIVATIVES_ROOT>/priority5_cortical_restriction_status_v1_2",
+  "image": "hipp-source/mne-bem:1.10.2-r2",
+  "image_id": "sha256:899192533f0601958300ccbfd009e7afc1c15825b035e7552a7008b01f62528a",
+  "pilot_hcp_subjects": ["100610", "101006", "110613", "898176", "987983"],
+  "eligible_ds004752_subjects": [
+    "sub-01", "sub-02", "sub-03", "sub-04", "sub-05", "sub-06", "sub-07",
+    "sub-08", "sub-09", "sub-10", "sub-11", "sub-12", "sub-14", "sub-15"
+  ],
+  "montages": {
+    "full_sensor_count": 339,
+    "full_referenced_dimension": 338,
+    "clinical8_channels": ["A1", "A2", "C3", "C4", "F3", "F4", "O1", "O2"],
+    "clinical8_referenced_dimension": 7
+  },
+  "hippocampal_probes": {
+    "supports": [
+      {"hemisphere": "left", "location": "whole", "extent": 1.0},
+      {"hemisphere": "right", "location": "whole", "extent": 1.0},
+      {"hemisphere": "bilateral", "location": "whole", "extent": 1.0},
+      {"hemisphere": "bilateral", "location": "anterior", "extent": 0.25},
+      {"hemisphere": "bilateral", "location": "middle", "extent": 0.25},
+      {"hemisphere": "bilateral", "location": "posterior", "extent": 0.25}
+    ],
+    "wave_cycles": [0.0, 1.0],
+    "support_construction": {
+      "endpoint_decile": 0.10,
+      "minimum_endpoint_separation_m": 0.015
+    }
+  },
+  "restrictions": {
+    "covariance_retained_fraction": 0.99,
+    "smooth_anchors_per_hemisphere": 32,
+    "smooth_width_m": 0.020,
+    "support_radius_m": 0.040,
+    "support_retained_fraction": 0.99,
+    "minimum_support_sources": 128,
+    "sparse_dictionary_size": 1024,
+    "sparse_primary_atoms": 4,
+    "sparse_atom_ladder": [1, 4, 16],
+    "temporal_retained_fraction": 0.95,
+    "hippocampal_carrier_hz": 6.0
+  },
+  "false_attribution": {
+    "probes_per_family": 64,
+    "smooth_probe_widths_m": [0.010, 0.020, 0.040],
+    "reporting_threshold": 0.10,
+    "master_seed": 20260830
+  },
+  "empirical_covariance": {
+    "input_audit": "<DERIVATIVES_ROOT>/ds004752_priority3_status_v1/input_audit_hashed_v1.json",
+    "input_audit_sha256": "32bedd84e9af253ec66a078a1c0bf3d56f491736fd9532ffe2784fed2dceb529",
+    "pilot_subjects": ["sub-01", "sub-02"],
+    "target_sampling_frequency_hz": 64,
+    "window_seconds": 1.0,
+    "butterworth_order": 4,
+    "artifact_rejection_max_abs_robust_z": 8.0,
+    "covariance_ridge_fraction": 0.000001
+  },
+  "population_summary": {
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 20260830,
+    "subject_equal_weighting": true
+  },
+  "gates": {
+    "maximum_basis_error": 1e-10,
+    "numerical_fraction_tolerance": 1e-10,
+    "unrestricted_maximum_residual": 1e-10,
+    "unrestricted_maximum_false_gain": 1e-10,
+    "minimum_empirical_retained_windows_per_session": 10,
+    "minimum_empirical_session_retained_fraction": 0.50,
+    "minimum_empirical_included_sessions_per_patient": 1,
+    "minimum_empirical_included_patient_fraction": 0.90,
+    "maximum_empirical_excluded_session_fraction": 0.10
+  },
+  "max_workers": 2,
+  "minimum_disk_free_bytes": 50000000000,
+  "runtime_network": "none",
+  "prohibit_outcome_adaptive_subject_replacement": true,
+  "physiological_inference_authorized": false,
+  "participants_tsv_may_be_read": false,
+  "shared_storage_touched": false,
+  "implementation_sha256": {
+    "simulation/priority5.py": "99eb6173acdcdf812e5f2821c84667a667ae8c51ea3002cfcdb60599f8bd3284",
+    "scripts/build_priority5_empirical_covariance.py": "7320634df1681a5e61a159bbc47b37e54c12879da903cd5f0e2f88c5751c301b",
+    "scripts/build_priority5_subject.py": "e1ec774312c53fdc5ab83d8fa7b501c3d9b125279a8ad20742e45ee9eede3823",
+    "scripts/summarize_priority5.py": "8d1790b3c5ba28bd36346a3c59c27993a83c34ca6fc61166a2a5e4ed12c6de26",
+    "scripts/run_priority5_tests.py": "5ca994e56067284aaba44723dfda9164fa04e9a6d12e79c8fc1e36b932358915",
+    "scripts/run_priority5_pipeline.py": "8c7cf7cce5ef7a35547259d39c9e7add430a1f9a9ce113e105408630a084f729",
+    "priority5_protocol.md": "d306a6cf12f32f423641c6c22b4ecd8285f7dd9bffd0b9f8551e79526c0096f4"
+  }
+}

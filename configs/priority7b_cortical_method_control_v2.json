@@ -1,0 +1,104 @@
+{
+  "schema_version": 2,
+  "protocol": "HIPP-PRIORITY7B-CORTICAL-METHOD-CONTROL-v2",
+  "supersedes": "HIPP-PRIORITY7B-CORTICAL-METHOD-CONTROL-v1",
+  "v1_rejection_reason": "total event energy ratio was misused as added signal energy; headline report omitted six methods",
+  "priority6_root": "<DERIVATIVES_ROOT>/priority6_ccepcoreg_v1_1/full",
+  "hippunfold_forward_root": "<DERIVATIVES_ROOT>/hcp_hippunfold_forward_v1_1",
+  "calibration_report": "<DERIVATIVES_ROOT>/empirical_calibration_continuous_fp_v1_1/full/report.json",
+  "calibration_report_sha256": "d9e093d876269e4749b8e31d01188d24a5a691d0702d52e299030fd170a3da1f",
+  "output_root": "<DERIVATIVES_ROOT>/priority7b_cortical_method_control_v2",
+  "status_root": "<DERIVATIVES_ROOT>/priority7b_cortical_method_control_status_v2",
+  "pilot_gate": "<DERIVATIVES_ROOT>/priority7b_cortical_method_control_status_v2/pilot_independent_gate.json",
+  "hcp_subjects_file": "configs/hcp_ya_50_subjects.txt",
+  "expected_pairs": 50,
+  "expected_ccepcoreg_patients": 36,
+  "expected_ccepcoreg_sessions": 323,
+  "cross_anatomy": {
+    "design": "complete_cyclic_derangement",
+    "cyclic_offset": 17,
+    "matched_pairs_permitted": false
+  },
+  "energy_calibration": {
+    "input_semantics": "event_to_baseline_total_energy_ratio",
+    "injected_semantics": "added_signal_to_baseline_energy_ratio",
+    "conversion": "added_equals_total_minus_one",
+    "maximum_total_ratio_error": 1e-10
+  },
+  "source_ensemble": {
+    "support_construction": {
+      "endpoint_decile": 0.1,
+      "minimum_endpoint_separation_m": 0.015
+    },
+    "random_phase": {
+      "random_fourier_features": 128,
+      "phase_standard_deviation_rad": 3.141592653589793
+    },
+    "sources": [
+      {"id": "left_whole_zero", "hemisphere": "left", "location": "whole", "extent": 1.0, "phase_model": "deterministic_wave", "wave_cycles": 0.0},
+      {"id": "right_whole_zero", "hemisphere": "right", "location": "whole", "extent": 1.0, "phase_model": "deterministic_wave", "wave_cycles": 0.0},
+      {"id": "bilateral_whole_zero", "hemisphere": "bilateral", "location": "whole", "extent": 1.0, "phase_model": "deterministic_wave", "wave_cycles": 0.0},
+      {"id": "bilateral_anterior_p005_zero", "hemisphere": "bilateral", "location": "anterior", "extent": 0.05, "phase_model": "deterministic_wave", "wave_cycles": 0.0},
+      {"id": "bilateral_anterior_p010_zero", "hemisphere": "bilateral", "location": "anterior", "extent": 0.1, "phase_model": "deterministic_wave", "wave_cycles": 0.0},
+      {"id": "bilateral_anterior_p025_zero", "hemisphere": "bilateral", "location": "anterior", "extent": 0.25, "phase_model": "deterministic_wave", "wave_cycles": 0.0},
+      {"id": "bilateral_anterior_p050_zero", "hemisphere": "bilateral", "location": "anterior", "extent": 0.5, "phase_model": "deterministic_wave", "wave_cycles": 0.0},
+      {"id": "bilateral_middle_p005_zero", "hemisphere": "bilateral", "location": "middle", "extent": 0.05, "phase_model": "deterministic_wave", "wave_cycles": 0.0},
+      {"id": "bilateral_middle_p010_zero", "hemisphere": "bilateral", "location": "middle", "extent": 0.1, "phase_model": "deterministic_wave", "wave_cycles": 0.0},
+      {"id": "bilateral_middle_p025_zero", "hemisphere": "bilateral", "location": "middle", "extent": 0.25, "phase_model": "deterministic_wave", "wave_cycles": 0.0},
+      {"id": "bilateral_middle_p050_zero", "hemisphere": "bilateral", "location": "middle", "extent": 0.5, "phase_model": "deterministic_wave", "wave_cycles": 0.0},
+      {"id": "bilateral_posterior_p005_zero", "hemisphere": "bilateral", "location": "posterior", "extent": 0.05, "phase_model": "deterministic_wave", "wave_cycles": 0.0},
+      {"id": "bilateral_posterior_p010_zero", "hemisphere": "bilateral", "location": "posterior", "extent": 0.1, "phase_model": "deterministic_wave", "wave_cycles": 0.0},
+      {"id": "bilateral_posterior_p025_zero", "hemisphere": "bilateral", "location": "posterior", "extent": 0.25, "phase_model": "deterministic_wave", "wave_cycles": 0.0},
+      {"id": "bilateral_posterior_p050_zero", "hemisphere": "bilateral", "location": "posterior", "extent": 0.5, "phase_model": "deterministic_wave", "wave_cycles": 0.0},
+      {"id": "bilateral_whole_wave_0p25", "hemisphere": "bilateral", "location": "whole", "extent": 1.0, "phase_model": "deterministic_wave", "wave_cycles": 0.25},
+      {"id": "bilateral_whole_wave_0p5", "hemisphere": "bilateral", "location": "whole", "extent": 1.0, "phase_model": "deterministic_wave", "wave_cycles": 0.5},
+      {"id": "bilateral_whole_wave_1", "hemisphere": "bilateral", "location": "whole", "extent": 1.0, "phase_model": "deterministic_wave", "wave_cycles": 1.0},
+      {"id": "bilateral_whole_wave_2", "hemisphere": "bilateral", "location": "whole", "extent": 1.0, "phase_model": "deterministic_wave", "wave_cycles": 2.0},
+      {"id": "bilateral_whole_random_l005", "hemisphere": "bilateral", "location": "whole", "extent": 1.0, "phase_model": "correlated_random", "correlation_length": 0.05},
+      {"id": "bilateral_whole_random_l010", "hemisphere": "bilateral", "location": "whole", "extent": 1.0, "phase_model": "correlated_random", "correlation_length": 0.1},
+      {"id": "bilateral_whole_random_l025", "hemisphere": "bilateral", "location": "whole", "extent": 1.0, "phase_model": "correlated_random", "correlation_length": 0.25},
+      {"id": "bilateral_whole_random_l050", "hemisphere": "bilateral", "location": "whole", "extent": 1.0, "phase_model": "correlated_random", "correlation_length": 0.5}
+    ]
+  },
+  "interpolation": {"neighbours": 8, "sigma_degrees": 12.0},
+  "methods": {
+    "best_channel": {"selection": "maximum_injected_excess_variance_over_baseline_variance"},
+    "fastica_bss": {"components": 7, "maximum_iterations": 1000, "tolerance": 1e-7, "selection": "maximum_injected_excess_component_variance_over_baseline_variance"},
+    "minimum_norm": {"parameter": 1.0, "depth_exponent": 0.8},
+    "eloreta_type": {"parameter": 0.01, "maximum_iterations": 100, "tolerance": 1e-6},
+    "lcmv": {"parameter": 0.05, "output_normalization": "baseline_neural_activity_index"},
+    "sparse_l1": {"penalty_fraction": 0.1, "covariance_components": 3, "maximum_iterations": 1500, "tolerance": 3e-5},
+    "hierarchical_sparse_group": {"penalty_fraction": 0.01, "l1_fraction_of_group_penalty": 0.1, "covariance_components": 3, "maximum_iterations": 1500, "tolerance": 3e-5}
+  },
+  "threshold_calibration": {
+    "injection_sensitivity_target": 0.8,
+    "outer_split": "leave_one_ccepcoreg_patient_out",
+    "training_weighting": "equal_patient_then_equal_session_within_patient",
+    "selection": "highest_threshold_meeting_patient_equal_training_sensitivity"
+  },
+  "summary": {"bootstrap_replicates": 10000, "seed": 20260904},
+  "master_seed": 20260904,
+  "pilot_detectors": ["100610", "101006", "110613", "898176", "987983"],
+  "max_workers": 2,
+  "image": "hipp-source/mne-bem:1.10.2-r2",
+  "image_id": "sha256:899192533f0601958300ccbfd009e7afc1c15825b035e7552a7008b01f62528a",
+  "runtime_network": "none",
+  "participants_tsv_may_be_read": false,
+  "ieeg_waveform_may_be_used": false,
+  "cortical_response_may_select_detector": false,
+  "matched_injection_reconstruction_anatomy_permitted": false,
+  "shared_storage_read_only": true,
+  "patient_specific_anatomy_used": false,
+  "physiological_hippocampal_recovery_inference_authorized": false,
+  "implementation_sha256": {
+    "empirical/priority7b_v2.py": "fb9d5e825e5b7ed75295ad82f5ab43814bde8f17118caf5d822291c5c398d7f9",
+    "empirical/priority7b_sources.py": "fa3c13b17bccfce6120a45acbb4677be6ed3260b91ac6c8d7c3a833021ee14c9",
+    "scripts/run_priority7b_v2_pair.py": "b5eb7af70840e62118d00be5b164ffa958e748a685b08de96f231d40d3cef16b",
+    "scripts/summarize_priority7b_v2.py": "9054c95bc155242860d753fb03dcc5b1d022b3fb9baaefcd0255901b3414f4f8",
+    "scripts/audit_priority7b_v2_results.py": "bc542ece39892d4790d1533f530fd2434812c767b08cc893adfacc97f16b22fa",
+    "scripts/run_priority7b_v2_tests.py": "a074e39462bfabfe63e6841b01cbe04722fd43f04b06b6ec4ce44674733d0b97",
+    "scripts/audit_priority7b_v2_pilot.py": "f42000729493c1cf310db1d2ac58054e076219a75f55c64407c1f16d8abe6235",
+    "scripts/run_priority7b_v2_pipeline.py": "d5c7b27613187a1ec2de53cb045190dc6c3c53a1fe5e9ecce1678fa466bafe81",
+    "priority7b_v2_protocol.md": "7f9c67f0a146226b1324ba055d609bdaf74b407728144a9dd1002c11455500af"
+  }
+}

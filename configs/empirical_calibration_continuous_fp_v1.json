@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "protocol": "HIPP-EMPIRICAL-CALIBRATION-CONTINUOUS-FP-v1.1",
+  "output_root": "<DERIVATIVES_ROOT>/empirical_calibration_continuous_fp_v1_1",
+  "status_root": "<DERIVATIVES_ROOT>/empirical_calibration_continuous_fp_status_v1_1",
+  "p10_epoch_root": "<DERIVATIVES_ROOT>/priority10_external_validation_v1/full/epochs",
+  "p4_root": "<DERIVATIVES_ROOT>/ds004752_priority4_v1/full",
+  "ds004752_root": "<DATA_ROOT>/ds004752",
+  "ds004752_input_audit": "<DERIVATIVES_ROOT>/ds004752_priority3_status_v1/input_audit_hashed_v1.json",
+  "mesial_event_calibration": {
+    "networks": [
+      {"id": "P1_N1", "patient": "P1"},
+      {"id": "P1_N2", "patient": "P1"},
+      {"id": "P2_N3", "patient": "P2"},
+      {"id": "P3_N4", "patient": "P3"},
+      {"id": "P3_N5", "patient": "P3"},
+      {"id": "P4_N6", "patient": "P4"},
+      {"id": "P5_N7", "patient": "P5"},
+      {"id": "P6_N8", "patient": "P6"},
+      {"id": "P7_N9", "patient": "P7"}
+    ],
+    "signal": {
+      "training_fraction": 0.6,
+      "event_half_width_ms": 50.0,
+      "baseline_center_ms": -300.0,
+      "covariance_shrinkage": 0.1
+    }
+  },
+  "continuous_false_positive": {
+    "scalp_channels": ["A1", "A2", "C3", "C4", "F3", "F4", "O1", "O2"],
+    "theta_band_hz": [4.0, 8.0],
+    "broadband_hz": [1.0, 30.0],
+    "butterworth_order": 4,
+    "maintenance_window_seconds": [2.0, 5.0],
+    "window_seconds": 1.0,
+    "scan_intervals_seconds": [[5.0, 6.0], [6.0, 7.0], [7.0, 8.0]],
+    "recording_scope": "all non-overlapping probe/response control intervals in late trials of the epoched release",
+    "artifact_peak_uv": 150.0,
+    "expected_patients_with_valid_exposure": 13,
+    "outcome_blind_physical_qc_exclusion": "sub-10 has zero available control windows below 150 microvolts in both sessions",
+    "target_false_alarms_per_hour": 1.0,
+    "shrinkage_grid": [0.0, 0.01, 0.1, 0.5, 1.0],
+    "threshold_calibration": "other-patient late-trial probe/response control windows only",
+    "deployment": "held-out patient available task-control exposure and late depth-defined events",
+    "random_epoch_splits_prohibited": true
+  },
+  "image": "hipp-source/mne-bem:1.10.2-r2",
+  "image_id": "sha256:899192533f0601958300ccbfd009e7afc1c15825b035e7552a7008b01f62528a",
+  "runtime_network": "none",
+  "participants_tsv_may_be_read": false,
+  "heldout_depth_waveform_may_enter_scalp_solution": false,
+  "shared_storage_read_only": true,
+  "patient_specific_anatomy_available": false,
+  "source_current_calibration_authorized": false,
+  "physiological_scope": "sensor-scale microvolt calibration for task theta states and curated mesial events"
+}
