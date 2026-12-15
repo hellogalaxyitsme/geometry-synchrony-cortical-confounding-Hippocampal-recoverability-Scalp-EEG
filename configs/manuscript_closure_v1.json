@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "protocol": "HIPP-MANUSCRIPT-CLOSURE-v1",
+  "status": "frozen_before_execution",
+  "scope_freeze": {
+    "new_inverse_algorithms": false,
+    "new_hcp_subjects": false,
+    "new_electrode_counts": false,
+    "new_source_support_grids": false,
+    "new_bem_perturbations": false,
+    "patient_specific_empirical_anatomy": "future_study",
+    "long_free_running_clinical_false_alarm_validation": "future_study"
+  },
+  "inputs": {
+    "priority7b_patient_metrics": {
+      "path": "results/priority7b_v2_patient_metrics.csv",
+      "sha256": "c15a581d6972e85abc15db02120d0b5c011bffeb638b39d2501e8c0ae79bc9d3"
+    },
+    "priority7b_session_scores": {
+      "path": "results/priority7b_v2_template_consensus_session_scores.csv",
+      "sha256": "c29c31cb247594bf2eddaf54704766788c5324e0f54315bd6b84acfa7df38581"
+    },
+    "priority3_event_scores": {
+      "path": "results/priority3_full_heldout_event_scores_v1.csv",
+      "sha256": "6b73616517605647d0d45a3025b2b26423806125d40055abc002e4a2351adbfb"
+    },
+    "priority3_gain_lookup": {
+      "path": "results/priority3_full_forward_gain_lookup_v1.json",
+      "sha256": "f41be98544309d6f07b063d728681467a1659cba452b632504756942f99cd2b4"
+    },
+    "priority3_report": {
+      "path": "results/priority3_full_analysis_report_v1.json",
+      "sha256": "937f26fb2d49f11b96a28fb815d93df1cf3b11f82257ec3071f7b084b0bc7196"
+    },
+    "priority10_patient_metrics": {
+      "path": "results/priority10_patient_metrics.csv",
+      "sha256": "24a24fc71cf0d39bb85edd5354855acd3598f5a5779fb4b55a606f95061f56ae"
+    },
+    "priority10_report": {
+      "path": "results/priority10_full_analysis_report.json",
+      "sha256": "d9a684063963c4ba21822147494e4fbc08fd936ac33d396d6d56f27873dc23f6"
+    }
+  },
+  "priority7b": {
+    "primary_endpoint": "integrated_pca3",
+    "methods": [
+      "best_channel",
+      "fastica_bss",
+      "minimum_norm",
+      "eloreta_type",
+      "lcmv",
+      "sparse_l1",
+      "hierarchical_sparse_group"
+    ],
+    "focal_method": "fastica_bss",
+    "planned_comparators": [
+      {
+        "method": "best_channel",
+        "role": "ordinary_scalp_baseline",
+        "selection": "scientifically_fixed"
+      },
+      {
+        "method": "hierarchical_sparse_group",
+        "role": "best_anatomically_informed_method",
+        "selection": "closure_stage_frozen_from_preexisting_v2_patient_median_utility_ranking"
+      }
+    ],
+    "planned_outcomes": [
+      {
+        "name": "cortical_false_fire_fraction",
+        "direction": "lower"
+      },
+      {
+        "name": "calibrated_injection_sensitivity",
+        "direction": "higher"
+      },
+      {
+        "name": "sensitivity_minus_false_fire",
+        "direction": "higher"
+      },
+      {
+        "name": "cortical_control_discrimination_auc",
+        "direction": "higher"
+      }
+    ],
+    "confirmatory_multiplicity": "holm_bonferroni_across_all_8_planned_contrasts",
+    "omnibus_multiplicity": "holm_bonferroni_across_4_patient_block_method_permutation_tests",
+    "paired_bootstrap_replicates": 100000,
+    "paired_permutation_replicates": 200000,
+    "omnibus_permutation_replicates": 100000,
+    "tradeoff_training_sensitivity_targets": {
+      "start": 0.02,
+      "stop": 0.98,
+      "step": 0.02,
+      "include_sentinels": true
+    },
+    "curve_bootstrap_replicates": 20000,
+    "operating_point_reference_target": 0.8
+  },
+  "geometry_associations": {
+    "priority3_extent_fractions": [0.05, 0.1, 0.25, 0.5],
+    "priority3_primary_extent": 0.25,
+    "priority10_predictors": ["predicted_coherent_bits", "predicted_wave1_bits"],
+    "bootstrap_replicates": 100000,
+    "interval": "patient_pair_percentile_95",
+    "discard_nonfinite_resamples": true
+  },
+  "master_seed": 20260901
+}

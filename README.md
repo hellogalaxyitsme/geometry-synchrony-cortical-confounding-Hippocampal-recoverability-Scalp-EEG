@@ -1,49 +1,67 @@
 # Recoverability of hippocampal activity from scalp EEG: analysis code
 
-This repository contains the numerical analysis source code and code-level validation tests
-for the manuscript
+This repository contains the numerical analysis source code, versioned study
+configuration files, code-level validation tests and end-to-end reproduction
+instructions for:
 
 > The role of geometry, synchrony, and cortical confounding in the recoverability of
-> hippocampal activity from scalp EEG
+> hippocampal activity from scalp EEG (*Brain Topography*, Springer Nature)
 
-This repository provides the analysis code, code-level validation tests, a synthetic validation
-fixture and environment specifications. It does not redistribute source datasets, cohort or
-participant manifests, participant-level outputs, manuscript sources, or publication
-figure-generation utilities.
+Source neuroimaging and intracranial EEG datasets are not redistributed here. Obtain
+each dataset directly from its primary public archive under its original data-use terms
+(see `DATA_ACCESS.md`).
 
 ## Analysis overview
 
-The code addresses three inference targets:
+The codebase separates three distinct inferential targets:
 
-1. **Expression** - whether a hippocampal source ensemble produces a scalp field.
-2. **Detection** - whether a scalp quantity distinguishes a target state from nuisance
-   activity.
-3. **Attribution** - whether a detected field can be assigned to hippocampus rather than a
-   cortical configuration with the same sensor projection.
+1. **Expression**: whether a specified hippocampal laminar source ensemble generates a
+   nonzero scalp field, factoring retained power into directional/phase cancellation and
+   lead-field gain-magnitude heterogeneity ($R_E = C_E H_E$).
+2. **Detection**: whether a scalp quantity changes reliably when hippocampal activity
+   changes in held-out physiological working memory (OpenNeuro ds004752) and curated
+   mesial epileptic events (Koessler/Ternisien).
+3. **Attribution**: whether a detected scalp field can be assigned specifically to the
+   hippocampus rather than cortex, evaluated via cortical-span non-identifiability,
+   area-weighted minimum-norm cortical mimic cost, cortical restriction ladders and
+   injection-blind benchmarking against 323 recorded intracerebral stimulation (CCEP)
+   sessions (including anatomical lobe, gray-matter-only and latency stratification,
+   structured FastICA ablation, EEG covariance-based depth-balanced hierarchical
+   Bayesian IAS inversion following Calvetti et al. 2019, and matched-background /
+   multi-energy sensitivity checks).
 
-## Layout
+## Repository layout
 
-```
-anatomical/    forward-model construction, ingestion and numerical operators
-empirical/     working-memory, temporal-transfer, mesial-event and control analyses
-simulation/    source ensembles, restriction models and montage information
-theory/        identifiability and information-theoretic calculations
-workflows/     command-line analysis, aggregation, audit and numerical-check entry points
-configs/       dependency-light synthetic validation fixture
-environment/   recorded direct scientific dependencies
-manifests/     SHA-256 manifest for every shipped non-manifest file
+```text
+anatomical/                 forward-model construction, ingestion and numerical operators
+empirical/                  working-memory, temporal-transfer, mesial-event and control analyses
+simulation/                 source ensembles, restriction models and montage information
+theory/                     identifiability and information-theoretic calculations
+workflows/                  core command-line analysis, aggregation and validation pipelines
+scripts/extended_analyses/  Eq. (2) decomposition and mimic cost, CCEP anatomical
+                            stratification, structured FastICA ablation, depth-balanced
+                            IAS benchmark, and matched-background / multi-energy checks
+configs/                    versioned study configuration JSONs, 50-subject HCP-YA ID
+                            list, and synthetic validation fixture (phase_ensembles_v1.json)
+environment/                recorded direct scientific Python dependencies
+manifests/                  SHA-256 source-file integrity manifest
 ```
 
 ## Requirements
 
-The recorded analysis environment used Python 3.10.12, NumPy 2.2.6, SciPy 1.15.3,
-h5py 3.16.0, nibabel 5.4.2 and MNE-Python 1.10.2; see `environment/`. A GPU is not required
-for the numerical analyses, although regenerating structural derivatives can benefit from
-accelerated computing.
+The recorded analysis environment used Python 3.10--3.12, NumPy 2.2.6, SciPy 1.15.3,
+scikit-learn, h5py 3.16.0, nibabel 5.4.2 and MNE-Python 1.10.2 (see `environment/`).
+Structural hippocampal unfolding used HippUnfold v2.0.0. A GPU is not required for the
+numerical analyses.
 
-## Running the analysis code
+## Quick start
 
-Arrange source datasets available to you as described in `DATA_ACCESS.md` and follow the
-workflow map in `REPRODUCIBILITY.md`. This repository does not contain study datasets or
-generated study outputs. Each entry point lists its command-line interface under `--help`
-and accepts explicit local input and output paths.
+1. Run the dependency-light synthetic smoke tests and analytical stress checks without downloading any external data:
+   ```bash
+   python workflows/check_simulation_smoke.py
+   python workflows/check_theorem_stress.py
+   ```
+2. To reproduce the numerical study tables from the raw public datasets, obtain the
+   datasets listed in `DATA_ACCESS.md`, replace the `<DATA_ROOT>`, `<DERIVATIVES_ROOT>`
+   and `<WORKSPACE_ROOT>` placeholders inside `configs/*.json` with your local paths,
+   and follow the ordered workflow map in `REPRODUCIBILITY.md`.

@@ -5,6 +5,7 @@ dependencies:
   - python=3.10.12
   - numpy=2.2.6
   - scipy=1.15.3
+  - scikit-learn
   - h5py=3.16.0
   - nibabel=5.4.2
   - pip

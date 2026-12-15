@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "protocol": "HIPP-ADVERSARIAL-CORTICAL-CONTROL-v1",
+  "execution_revision": "v1_1",
+  "supersedes_execution_revision": "v1_0_failed_detector_calibration",
+  "dataset_root": "<DATA_ROOT>/ccepcoreg",
+  "dataset_audit": "<DERIVATIVES_ROOT>/ccepcoreg_priority6_status_v1/input_audit_v3.json",
+  "hcp_subjects_file": "configs/hcp_ya_50_subjects.txt",
+  "hcp_subjects_file_sha256": "871f1655d334fdbe85ba111f072117b443d55b691e798234ae8c1ed997c25f06",
+  "hippunfold_forward_root": "<DERIVATIVES_ROOT>/hcp_hippunfold_forward_v1_1",
+  "cortical_forward_root": "<DERIVATIVES_ROOT>/hcp_forward_population_v3_1_r2",
+  "priority5_root": "<DERIVATIVES_ROOT>/priority5_cortical_restriction_v1_2/full",
+  "output_root": "<DERIVATIVES_ROOT>/priority6_ccepcoreg_v1_1",
+  "status_root": "<DERIVATIVES_ROOT>/priority6_ccepcoreg_status_v1_1",
+  "image": "hipp-source/mne-bem:1.10.2-r2",
+  "image_id": "sha256:899192533f0601958300ccbfd009e7afc1c15825b035e7552a7008b01f62528a",
+  "pilot_hcp_subjects": ["100610", "101006", "110613", "898176", "987983"],
+  "pilot_ccepcoreg_subjects": ["sub-01", "sub-02", "sub-03", "sub-04", "sub-05"],
+  "windows": {
+    "zero_time_seconds": 0.3,
+    "baseline_seconds": [-0.3, -0.01],
+    "n1_response_seconds": [0.01, 0.05],
+    "n2_response_seconds": [0.05, 0.3],
+    "n1_baseline_seconds": [-0.3, -0.26],
+    "n2_baseline_seconds": [-0.26, -0.01],
+    "integrated_pca_components": 3,
+    "primary_endpoint": "integrated_pca3"
+  },
+  "preprocessing": {
+    "channel_status": "good",
+    "robust_scale": "1.4826_median_absolute_deviation_from_channel_median",
+    "reference": "average_good_channels",
+    "covariance_retained_fraction": 0.99,
+    "minimum_good_channels": 120,
+    "minimum_trials": 8
+  },
+  "interpolation": {
+    "geometry": "fiducial_head_coordinates_then_independent_sphere_directions",
+    "neighbours": 8,
+    "sigma_degrees": 12.0,
+    "maximum_patient_nearest_angle_degrees": 25.0,
+    "maximum_loo_relative_error": 0.5,
+    "minimum_loo_median_topography_cosine": 0.8,
+    "cortical_validation_columns": 1024
+  },
+  "hippocampal_probes": {
+    "supports": [
+      {"hemisphere": "left", "location": "whole", "extent": 1.0},
+      {"hemisphere": "right", "location": "whole", "extent": 1.0},
+      {"hemisphere": "bilateral", "location": "whole", "extent": 1.0},
+      {"hemisphere": "bilateral", "location": "anterior", "extent": 0.25},
+      {"hemisphere": "bilateral", "location": "middle", "extent": 0.25},
+      {"hemisphere": "bilateral", "location": "posterior", "extent": 0.25}
+    ],
+    "wave_cycles": [0.0, 1.0],
+    "injection_support": {"hemisphere": "bilateral", "location": "middle", "extent": 0.25, "wave_cycles": 0.0},
+    "support_construction": {"endpoint_decile": 0.1, "minimum_endpoint_separation_m": 0.015}
+  },
+  "restrictions": {
+    "primary": ["unrestricted", "empirical_covariance", "smooth", "support", "sparse_k4"],
+    "smooth_anchors_per_hemisphere": 32,
+    "smooth_width_m": 0.02,
+    "support_radius_m": 0.04,
+    "support_retained_fraction": 0.99,
+    "minimum_support_sources": 128,
+    "sparse_dictionary_size": 1024,
+    "sparse_atoms": 4,
+    "spatiotemporal_excluded_reason": "No event-independent temporal hippocampal template is frozen for CCEP; adding one after seeing responses would be outcome-adaptive."
+  },
+  "detector": {
+    "reporting_threshold": 0.1,
+    "primary_score": "conditional_hippocampal_fraction_of_cortical_residual",
+    "mandatory_companion_scores": ["total_attribution_fraction", "cortical_residual_energy_fraction"],
+    "scan_aggregation_within_template": "maximum_conditional_score_over_12_frozen_hippocampal_probes",
+    "primary_template_aggregation": "median_over_50_hcp_anatomies",
+    "stress_template_aggregations": ["p95", "maximum"],
+    "primary_population_unit": "patient",
+    "injection_energy_ratios": [0.25, 1.0, 4.0]
+  },
+  "summary": {"bootstrap_replicates": 10000, "bootstrap_seed": 20260830},
+  "gates": {
+    "numerical_fraction_tolerance": 1e-10,
+    "maximum_unrestricted_score": 1e-12,
+    "minimum_complete_sessions": 323,
+    "minimum_complete_patients": 36,
+    "minimum_complete_templates": 50,
+    "maximum_basis_error": 1e-10
+  },
+  "runtime_network": "none",
+  "participants_tsv_may_be_read": false,
+  "ieeg_waveform_may_be_used_by_detector": false,
+  "outcome_adaptive_thresholds_prohibited": true,
+  "shared_storage_read_only": true,
+  "physiological_hippocampal_recovery_inference_authorized": false
+}
