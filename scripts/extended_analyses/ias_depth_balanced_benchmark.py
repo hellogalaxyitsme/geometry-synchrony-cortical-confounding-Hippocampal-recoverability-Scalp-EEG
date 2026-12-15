@@ -12,6 +12,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 import csv
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import sys
 import traceback
@@ -244,9 +245,8 @@ def _score_ds004752_template(args_tuple: tuple[dict[str, Any], np.ndarray, np.nd
     return vals, conv_count / max(len(event_covs), 1)
 
 
-def run_ias_ds004752(workers: int) -> dict[str, Any]:
+def run_ias_ds004752(workers: int, p7_root: Path) -> dict[str, Any]:
     print(json.dumps({"stage": "ias_ds004752_start", "utc": _now()}), flush=True)
-    p7_root = Path("<DERIVATIVES_ROOT>/priority7_method_benchmark_v1/full")
     p7_cfg = json.loads((PROJECT_ROOT / "configs/priority7_method_benchmark_v1.json").read_text(encoding="utf-8"))
     subjects = [s.strip() for s in (PROJECT_ROOT / str(p7_cfg["hcp_subjects_file"])).read_text(encoding="utf-8").splitlines() if s.strip()]
 
@@ -545,20 +545,27 @@ def _eval_subset_all_methods(
 
 def main() -> int:
     parser = argparse.ArgumentParser()
+    deriv = Path(os.environ.get("HIPP_DERIVATIVES_ROOT", "derivatives"))
+    parser.add_argument("--config", type=Path, default=PROJECT_ROOT / "configs/priority7b_cortical_method_control_v2.json")
+    parser.add_argument("--p7-root", type=Path, default=deriv / "priority7_method_benchmark_v1/full")
+    parser.add_argument("--ica-cache-dir", type=Path, default=deriv / "extended_analyses_outputs/fastica_ablation/session_ica_cache")
+    parser.add_argument("--fastica-consensus-csv", type=Path, default=deriv / "extended_analyses_outputs/fastica_ablation/fastica_ablation_consensus_scores.csv")
+    parser.add_argument("--ccep-anatomy-csv", type=Path, default=deriv / "extended_analyses_outputs/ccep_stratification/ccep_323_sessions_anatomy.csv")
+    parser.add_argument("--p6-session-csv", type=Path, default=deriv / "priority6_ccepcoreg_v1_1/full/summary/session_consensus.csv")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=16)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
 
     # Part 1A: IAS on ds004752
-    ds_res = run_ias_ds004752(args.workers)
+    ds_res = run_ias_ds004752(args.workers, args.p7_root)
     _write_csv(args.output / "ias_ds004752_patient_aucs.csv", ds_res["patient_rows"])
 
     # Part 1B + 2: IAS + contrast-normalized blind FastICA on Priority 7b v2
-    config = json.loads((PROJECT_ROOT / "configs/priority7b_cortical_method_control_v2.json").read_text(encoding="utf-8"))
+    config = json.loads(args.config.read_text(encoding="utf-8"))
     cache_root = Path(config["priority6_root"]) / "cache"
     cache_report = json.loads((cache_root / "cache_report.json").read_text(encoding="utf-8"))
-    ica_cache_dir = Path("<DERIVATIVES_ROOT>/extended_analyses_outputs/fastica_ablation/session_ica_cache")
+    ica_cache_dir = args.ica_cache_dir
     subjects = [s.strip() for s in (PROJECT_ROOT / str(config["hcp_subjects_file"])).read_text(encoding="utf-8").splitlines() if s.strip()]
     mapping = anatomy_derangement(subjects, int(config["cross_anatomy"]["cyclic_offset"]))
 
@@ -608,7 +615,7 @@ def main() -> int:
                 "response_delta_median": float(row["response_delta_median"]),
                 "injection_delta_median": float(row["injection_delta_median"]),
             })
-    fastica_cons = Path("<DERIVATIVES_ROOT>/extended_analyses_outputs/fastica_ablation/fastica_ablation_consensus_scores.csv")
+    fastica_cons = args.fastica_consensus_csv
     with fastica_cons.open("r", encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
             if row["method"] in ("fastica_baseline_k7_blind_ratio", "fastica_session_blind_ratio", "best_channel_phys_blind"):
@@ -676,7 +683,7 @@ def main() -> int:
     _write_csv(args.output / "ias_extended_tradeoff_curves.csv", tradeoff_curves)
 
     # Part 3: Strictly extra-mesial-temporal subsets
-    anat_csv = Path("<DERIVATIVES_ROOT>/extended_analyses_outputs/ccep_stratification/ccep_323_sessions_anatomy.csv")
+    anat_csv = args.ccep_anatomy_csv
     with anat_csv.open("r", encoding="utf-8", newline="") as f:
         anat_rows = list(csv.DictReader(f))
     mesial_stems = {r["stem"] for r in anat_rows if r["nearest_gm_lobe"] == "Mesial temporal" or int(r["voxel_fs_code"]) in (17, 53)}
@@ -695,7 +702,7 @@ def main() -> int:
     _write_csv(args.output / "all_methods_extra_mesial_subsets.csv", subset_rows)
 
     # Priority 6 strictly extra-mesial-temporal subsets
-    p6_csv = Path("<DERIVATIVES_ROOT>/priority6_ccepcoreg_v1_1/full/summary/session_consensus.csv")
+    p6_csv = args.p6_session_csv
     p6_out = []
     if p6_csv.is_file():
         with p6_csv.open("r", encoding="utf-8", newline="") as f:
