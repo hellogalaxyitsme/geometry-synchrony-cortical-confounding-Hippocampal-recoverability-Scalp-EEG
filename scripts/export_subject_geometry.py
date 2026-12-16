@@ -76,6 +76,8 @@ def export_geometry(
         meta["proximal_distal_coordinate"],
         hipp_hemi,
         hipp_areas_m2,
+        endpoint_decile=0.1,
+        minimum_endpoint_separation_m=0.015,
     )
     supports, _ = build_source_supports(
         anterior,
@@ -99,6 +101,8 @@ def export_geometry(
         "hipp_pd": pd_coord,
         "hipp_hemi": hipp_hemi,
     }
+    if "directions" in meta.files:
+        arrays["hipp_directions"] = np.asarray(meta["directions"], dtype=np.float64)
 
     n_sources = len(hipp_positions_m)
     for loc in ("anterior", "middle", "posterior"):
@@ -117,7 +121,14 @@ def export_geometry(
     for hemi in ("L", "R"):
         common = (f"hemi-{hemi}", f"den-{density}", "label-hipp")
         mid_path = _entity_match(surf_dir, "midthickness.surf.gii", common)
+        inner_path = _entity_match(surf_dir, "inner.surf.gii", common)
+        outer_path = _entity_match(surf_dir, "outer.surf.gii", common)
         verts, faces = _load_gifti_surface(mid_path)
+        inner_verts, _ = _load_gifti_surface(inner_path)
+        outer_verts, _ = _load_gifti_surface(outer_path)
+        laminar_vec = outer_verts - inner_verts
+        laminar_norm = np.linalg.norm(laminar_vec, axis=1, keepdims=True)
+        laminar_dirs = laminar_vec / np.maximum(laminar_norm, 1e-12)
         ap_path = _entity_match(surf_dir, "coords.shape.gii", (*common, "desc-AP"))
         pd_path = _entity_match(surf_dir, "coords.shape.gii", (*common, "desc-PD"))
         raw_ap = _load_metric(ap_path, len(verts))
@@ -132,6 +143,7 @@ def export_geometry(
         arrays[f"mesh_{hemi}_faces"] = np.asarray(faces, dtype=np.int64)
         arrays[f"mesh_{hemi}_ap"] = np.asarray(ap01, dtype=np.float64)
         arrays[f"mesh_{hemi}_pd"] = np.asarray(pd01, dtype=np.float64)
+        arrays[f"mesh_{hemi}_laminar_dirs"] = np.asarray(laminar_dirs, dtype=np.float64)
 
     output_npz.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(output_npz, **arrays)

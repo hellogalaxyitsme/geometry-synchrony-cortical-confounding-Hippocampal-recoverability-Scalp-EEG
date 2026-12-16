@@ -100,6 +100,7 @@ def build_fig1_framework(geometry_npz: Path, out_dir: Path, dpi: int) -> None:
 
     ax3 = fig.add_subplot(gs[0, 0])
     cmap = mpl.colormaps["viridis"]
+    used_laminar_dirs = True
     for hemi, xshift in [("L", -18.5), ("R", 18.5)]:
         v = np.asarray(geom[f"mesh_{hemi}_verts"], float)
         f = np.asarray(geom[f"mesh_{hemi}_faces"], int)
@@ -114,12 +115,18 @@ def build_fig1_framework(geometry_npz: Path, out_dir: Path, dpi: int) -> None:
         )
         polys.set_clim(0, 1)
         ax3.add_collection(polys)
-        tris = v[f]
-        fn = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
-        vn = np.zeros_like(v)
-        for corner in range(3):
-            np.add.at(vn, f[:, corner], fn)
-        vn /= np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-12)
+        laminar_key = f"mesh_{hemi}_laminar_dirs"
+        if laminar_key in geom.files:
+            vn = np.asarray(geom[laminar_key], float)
+            vn = vn / np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-12)
+        else:
+            used_laminar_dirs = False
+            tris = v[f]
+            fn = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+            vn = np.zeros_like(v)
+            for corner in range(3):
+                np.add.at(vn, f[:, corner], fn)
+            vn /= np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-12)
         ids = np.linspace(0, len(v) - 1, 20, dtype=int)
         n2 = vn[ids] @ basis[:2].T
         ax3.quiver(
@@ -138,10 +145,15 @@ def build_fig1_framework(geometry_npz: Path, out_dir: Path, dpi: int) -> None:
     ax3.set_aspect("equal", adjustable="datalim")
     ax3.set_axis_off()
     ax3.set_title("a  Laminar source sheet", loc="left", fontweight="bold", pad=0)
+    arrow_desc = (
+        "arrows: inner-to-outer laminar direction"
+        if used_laminar_dirs
+        else "arrows: illustrative surface normals"
+    )
     ax3.text(
         0.02,
         0.02,
-        "HippUnfold CA/subiculum midthickness\ncolor: anterior\u2013posterior coordinate\narrows: inner-to-outer laminar direction",
+        f"HippUnfold CA/subiculum midthickness\ncolor: anterior\u2013posterior coordinate\n{arrow_desc}",
         transform=ax3.transAxes,
         fontsize=7.2,
     )
