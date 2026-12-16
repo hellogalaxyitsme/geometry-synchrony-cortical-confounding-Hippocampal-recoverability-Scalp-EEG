@@ -41,23 +41,39 @@ python workflows/check_calibration.py --output tmp/check_calibration.json
 
 ## 3. Prerequisite upstream derivatives
 
-Before executing Stages 1--12 on the original datasets, prepare three upstream derivative
-directories under `$HIPP_DERIVATIVES_ROOT`:
+Before executing Stages 1--13 on the original datasets, prepare four upstream derivative
+inputs under `$HIPP_DERIVATIVES_ROOT`:
 
-1. **HCP-YA structural, BEM and legacy cortical forward bundle** (`$HCP_BEM_ROOT`,
-   `$HCP_LEGACY_ROOT`, `$HIPPUNFOLD_ROOT`): for the 50 subjects listed in
-   `configs/hcp_ya_50_subjects.txt`, run FreeSurfer, HippUnfold v2.0.0 (`--modality T1w`)
-   and MNE-Python 1.10.2 three-shell BEM forward generation (ico-4, conductivities
-   `0.3, 0.006, 0.3` S/m) via `anatomical/hcp_forward.py` using
+1. **HCP-YA structural, BEM and cortical forward bundle** (`$R/hcp_bem_v3_1`,
+   `$R/hcp_forward_population_v3_1_r2`, `$R/hippunfold_v2`): for the 50 subjects listed
+   in `configs/hcp_ya_50_subjects.txt`, run FreeSurfer, HippUnfold v2.0.0
+   (`--modality T1w`) and MNE-Python 1.10.2 three-shell BEM forward generation (ico-4,
+   conductivities `0.3, 0.006, 0.3` S/m) via `anatomical/hcp_forward.py` using
    `configs/hcp_population_forward_v3_1_r2.json`.
-2. **OpenNeuro `ds004752` input audit JSON** (`$DS_AUDIT`): JSON listing validated
-   eligible subjects (`sub-01`--`sub-12`, `sub-14`, `sub-15`), EDF/TSV file paths and
-   SHA-256 digests produced prior to epoch extraction.
-3. **Intracerebral stimulation (`ccepcoreg`) covariance cache** (`$CCEP_CACHE_ROOT`):
-   per-session robustly scaled Helmert covariance factors (`n1_peak`, `n2_peak`,
-   `integrated_pca3`) and `cache_report.json` extracted from `$HIPP_DATA_ROOT/ccepcoreg`
-   (excluding 0--10 ms post-pulse artifact; $\ge 120$ of 185 good channels) using the
-   utilities in `empirical/stimulation_control.py` and `configs/priority6_ccepcoreg_v1_1.json`.
+2. **OpenNeuro `ds004752` input audit JSON**
+   (`$R/ds004752_priority3_status_v1/input_audit_hashed_v1.json`): JSON manifest listing
+   the 14 eligible subjects (`sub-01`--`sub-12`, `sub-14`, `sub-15`), verified EDF/TSV
+   file paths, channel inventories and SHA-256 digests computed with
+   `empirical/working_memory.py` (`sha256`, `read_tsv`) against `$D/ds004752` prior to
+   epoch extraction (`workflows/build_working_memory_epochs.py` validates every digest).
+3. **Intracerebral stimulation (`ccepcoreg`) input audit and covariance cache**
+   (`$R/ccepcoreg_priority6_status_v1/input_audit_v3.json` and
+   `$R/priority6_ccepcoreg_v1_1/cache`):
+   - `input_audit_v3.json` records the 36 validated patients and 323 stimulation sessions
+     with BrainVision/EDF paths, electrode coordinates and SHA-256 digests under
+     `$D/ccepcoreg`.
+   - The covariance cache stores per-session robustly scaled, average-referenced Helmert
+     covariance factors (`n1_peak`, `n2_peak`, `integrated_pca3`, excluding 0--10 ms
+     post-pulse artifact; $\ge 120$ of 185 good channels) and `cache_report.json` built
+     using `empirical/stimulation_control.py` (`robust_channel_scales`,
+     `average_reference`, `pca_targets`, `peak_topography`) under
+     `configs/priority6_ccepcoreg_v1_1.json`.
+4. **New York Head cortical-only FEM context report**
+   (`$R/nyhead_cortical_resolution_benchmark.json`): generated from the public New York
+   Head MATLAB archive (`sa_nyhead.mat`; see `DATA_ACCESS.md`) via
+   `anatomical/nyhead_adapter.py` (`build_nyhead_cortical_benchmark`) and verified by
+   `python workflows/check_nyhead_adapter.py`. Required as `--fem-report` in Stage 12 to
+   record the cortical-only FEM context alongside the 8-anatomy BEM/sphere perturbations.
 
 ## 4. Ordered execution commands and intermediate-file chain
 
@@ -200,12 +216,14 @@ python workflows/build_mesial_event_dataset.py \
   --dataset-root "$D/mesial_eeg_seeg" \
   --output "$R/priority10_external_validation_v1/epochs"
 
+mapfile -t S < "$SUBS"
+
 python workflows/build_mesial_event_predictions.py \
   --config configs/priority10_external_validation_v1.json \
   --epoch-root "$R/priority10_external_validation_v1/epochs" \
   --hippocampal-root "$R/hcp_hippunfold_forward_v1_1" \
   --cortical-root "$R/hcp_forward_population_v3_1_r2" \
-  --subjects "$SUBS" \
+  --subjects "${S[@]}" \
   --output "$R/priority10_external_validation_v1/predictions"
 
 python workflows/run_mesial_event_analysis.py \
@@ -235,15 +253,15 @@ for sub in $(cat "$SUBS"); do
     --config configs/priority6_ccepcoreg_v1_1.json \
     --hippunfold-root "$R/hcp_hippunfold_forward_v1_1" \
     --cortical-root "$R/hcp_forward_population_v3_1_r2" \
-    --cortical_restriction-root "$R/priority5_cortical_restriction_v1_2/subjects" \
+    --cortical_restriction-root "$R/priority5_cortical_restriction_v1_2" \
     --output "$R/priority6_ccepcoreg_v1_1/bundles/$sub"
-done
 
-python workflows/run_stimulation_template.py \
-  --config configs/priority6_ccepcoreg_v1_1.json \
-  --cache-root "$R/priority6_ccepcoreg_v1_1/cache" \
-  --bundle-root "$R/priority6_ccepcoreg_v1_1/bundles" \
-  --output "$R/priority6_ccepcoreg_v1_1/full/results"
+  python workflows/run_stimulation_template.py \
+    --config configs/priority6_ccepcoreg_v1_1.json \
+    --cache-root "$R/priority6_ccepcoreg_v1_1/cache" \
+    --bundle-root "$R/priority6_ccepcoreg_v1_1/bundles/$sub" \
+    --output "$R/priority6_ccepcoreg_v1_1/full/results/$sub"
+done
 
 python workflows/summarize_stimulation_control.py \
   --config configs/priority6_ccepcoreg_v1_1.json \
@@ -325,14 +343,28 @@ python scripts/extended_analyses/matched_background_energy_sensitivity.py \
 
 ### Stage 12: Montage, head-model and coupling robustness (Sec. 3.6; Tables S8--S9)
 ```bash
-for sub in $(cat "$SUBS"); do
+mapfile -t S < "$SUBS"
+
+# Montage information across all 50 HCP-YA anatomies
+for sub in "${S[@]}"; do
   python workflows/build_montage_subject.py \
     --subject "$sub" \
     --config configs/priority8_montage_value_v1.json \
     --hippocampal-root "$R/hcp_hippunfold_forward_v1_1" \
     --cortical-root "$R/hcp_forward_population_v3_1_r2" \
     --output "$R/priority8_montage_value_v1/subjects/$sub"
+done
 
+python workflows/summarize_montage_information.py \
+  --config configs/priority8_montage_value_v1.json \
+  --subject-root "$R/priority8_montage_value_v1/subjects" \
+  --subjects "${S[@]}" \
+  --output "$R/priority8_montage_value_v1/summary"
+
+# Head-model perturbations across the 8 representative anatomies listed in
+# configs/priority9_head_model_uncertainty_v1.json
+HEAD_SUBS=(100610 110613 135730 175338 304727 567052 749058 987983)
+for sub in "${HEAD_SUBS[@]}"; do
   python workflows/build_head_model_subject.py \
     --subject "$sub" \
     --config configs/priority9_head_model_uncertainty_v1.json \
@@ -342,17 +374,11 @@ for sub in $(cat "$SUBS"); do
     --output "$R/priority9_head_model_uncertainty_v1/subjects/$sub"
 done
 
-python workflows/summarize_montage_information.py \
-  --config configs/priority8_montage_value_v1.json \
-  --subject-root "$R/priority8_montage_value_v1/subjects" \
-  --subjects "$SUBS" \
-  --output "$R/priority8_montage_value_v1/summary"
-
 python workflows/summarize_head_model_uncertainty.py \
   --config configs/priority9_head_model_uncertainty_v1.json \
   --subject-root "$R/priority9_head_model_uncertainty_v1/subjects" \
-  --subjects "$SUBS" \
-  --fem-report "$R/priority9_head_model_uncertainty_v1/fem_report.json" \
+  --subjects "${HEAD_SUBS[@]}" \
+  --fem-report "$R/nyhead_cortical_resolution_benchmark.json" \
   --output "$R/priority9_head_model_uncertainty_v1/summary"
 
 python workflows/run_distribution_coupling.py \
