@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "protocol": "HIPP-ESTABLISHED-METHOD-BENCHMARK-v1",
+  "protocol": "benchmark/method-v1",
   "dataset_root": "<DATA_ROOT>/ds004752",
   "priority3_input_audit": "<DERIVATIVES_ROOT>/ds004752_priority3_status_v1/input_audit_hashed_v1.json",
   "priority3_input_audit_sha256": "32bedd84e9af253ec66a078a1c0bf3d56f491736fd9532ffe2784fed2dceb529",
@@ -13,17 +13,56 @@
   "image_id": "sha256:899192533f0601958300ccbfd009e7afc1c15825b035e7552a7008b01f62528a",
   "hcp_subjects_file": "configs/hcp_ya_50_subjects.txt",
   "hcp_subjects_file_sha256": "871f1655d334fdbe85ba111f072117b443d55b691e798234ae8c1ed997c25f06",
-  "pilot_hcp_subjects": ["100610", "101006", "110613", "898176", "987983"],
-  "eligible_subjects": [
-    "sub-01", "sub-02", "sub-03", "sub-04", "sub-05", "sub-06", "sub-07",
-    "sub-08", "sub-09", "sub-10", "sub-11", "sub-12", "sub-14", "sub-15"
+  "pilot_hcp_subjects": [
+    "100610",
+    "101006",
+    "110613",
+    "898176",
+    "987983"
   ],
-  "pilot_empirical_subjects": ["sub-01", "sub-02", "sub-03", "sub-04", "sub-05"],
-  "scalp_channels": ["A1", "A2", "C3", "C4", "F3", "F4", "O1", "O2"],
+  "eligible_subjects": [
+    "sub-01",
+    "sub-02",
+    "sub-03",
+    "sub-04",
+    "sub-05",
+    "sub-06",
+    "sub-07",
+    "sub-08",
+    "sub-09",
+    "sub-10",
+    "sub-11",
+    "sub-12",
+    "sub-14",
+    "sub-15"
+  ],
+  "pilot_empirical_subjects": [
+    "sub-01",
+    "sub-02",
+    "sub-03",
+    "sub-04",
+    "sub-05"
+  ],
+  "scalp_channels": [
+    "A1",
+    "A2",
+    "C3",
+    "C4",
+    "F3",
+    "F4",
+    "O1",
+    "O2"
+  ],
   "signal": {
-    "theta_band_hz": [4.0, 8.0],
+    "theta_band_hz": [
+      4.0,
+      8.0
+    ],
     "butterworth_order": 4,
-    "analysis_window_seconds": [2.0, 5.0],
+    "analysis_window_seconds": [
+      2.0,
+      5.0
+    ],
     "target_sampling_frequency_hz": 64.0,
     "reference": "common_average_then_exact_7D_Helmert_coordinates",
     "physical_inverse_input": "event_theta_voltage_covariance"
@@ -33,14 +72,41 @@
     "cortical_anchors_per_hemisphere": 32,
     "cortical_smoothing_width_m": 0.02,
     "hippocampal_supports": [
-      {"hemisphere": "left", "location": "whole", "extent": 1.0},
-      {"hemisphere": "right", "location": "whole", "extent": 1.0},
-      {"hemisphere": "bilateral", "location": "whole", "extent": 1.0},
-      {"hemisphere": "bilateral", "location": "anterior", "extent": 0.25},
-      {"hemisphere": "bilateral", "location": "middle", "extent": 0.25},
-      {"hemisphere": "bilateral", "location": "posterior", "extent": 0.25}
+      {
+        "hemisphere": "left",
+        "location": "whole",
+        "extent": 1.0
+      },
+      {
+        "hemisphere": "right",
+        "location": "whole",
+        "extent": 1.0
+      },
+      {
+        "hemisphere": "bilateral",
+        "location": "whole",
+        "extent": 1.0
+      },
+      {
+        "hemisphere": "bilateral",
+        "location": "anterior",
+        "extent": 0.25
+      },
+      {
+        "hemisphere": "bilateral",
+        "location": "middle",
+        "extent": 0.25
+      },
+      {
+        "hemisphere": "bilateral",
+        "location": "posterior",
+        "extent": 0.25
+      }
     ],
-    "wave_cycles": [0.0, 1.0],
+    "wave_cycles": [
+      0.0,
+      1.0
+    ],
     "support_construction": {
       "endpoint_decile": 0.1,
       "minimum_endpoint_separation_m": 0.015
@@ -50,51 +116,78 @@
   },
   "validation": {
     "outer_split": "leave_one_patient_out",
-    "training_blocks": [0, 1],
-    "testing_blocks": [2],
+    "training_blocks": [
+      0,
+      1
+    ],
+    "testing_blocks": [
+      2
+    ],
     "inner_split": "leave_one_training_patient_out_with_identical_block_transfer",
     "random_epoch_splits_prohibited": true,
     "template_aggregation": "median_score_across_frozen_HCP_anatomies_before_AUC",
     "primary_unit": "patient"
   },
   "methods": {
-    "best_channel": {"selection": "signed_training_AUC"},
+    "best_channel": {
+      "selection": "signed_training_AUC"
+    },
     "fastica_bss": {
       "components": 7,
       "maximum_training_samples": 200000,
       "maximum_iterations": 1000,
-      "tolerance": 1e-7,
+      "tolerance": 1e-07,
       "contrast": "tanh",
       "component_selection": "signed_training_AUC"
     },
     "minimum_norm": {
-      "regularization_grid": [0.01, 0.1, 1.0],
+      "regularization_grid": [
+        0.01,
+        0.1,
+        1.0
+      ],
       "depth_exponent": 0.8,
       "noise_covariance": "label_blind_outer_training_theta_covariance"
     },
     "eloreta_type": {
-      "regularization_grid": [0.01, 0.1, 1.0],
+      "regularization_grid": [
+        0.01,
+        0.1,
+        1.0
+      ],
       "maximum_iterations": 100,
-      "tolerance": 1e-6
+      "tolerance": 1e-06
     },
     "lcmv": {
-      "regularization_grid": [0.01, 0.05, 0.1],
+      "regularization_grid": [
+        0.01,
+        0.05,
+        0.1
+      ],
       "data_covariance": "label_blind_outer_training_theta_covariance",
       "output_normalization": "neural_activity_index_using_outer_training_covariance"
     },
     "sparse_l1": {
-      "penalty_fraction_grid": [0.01, 0.05, 0.1],
+      "penalty_fraction_grid": [
+        0.01,
+        0.05,
+        0.1
+      ],
       "covariance_components": 3,
       "maximum_iterations": 1500,
-      "tolerance": 3e-5,
+      "tolerance": 3e-05,
       "column_normalization": true
     },
     "hierarchical_sparse_group": {
-      "penalty_fraction_grid": [0.01, 0.05, 0.1],
+      "penalty_fraction_grid": [
+        0.01,
+        0.05,
+        0.1
+      ],
       "l1_fraction_of_group_penalty": 0.1,
       "covariance_components": 3,
       "maximum_iterations": 1500,
-      "tolerance": 3e-5,
+      "tolerance": 3e-05,
       "groups": "left_cortex_right_cortex_and_each_frozen_hippocampal_support",
       "column_normalization": true
     }
@@ -103,7 +196,7 @@
   "master_seed": 20260830,
   "gates": {
     "minimum_sparse_converged_fraction": 0.99,
-    "maximum_sparse_stationarity": 3e-5,
+    "maximum_sparse_stationarity": 3e-05,
     "maximum_lcmv_unit_gain_error": 1e-10
   },
   "max_workers": 2,
@@ -113,15 +206,5 @@
   "participants_tsv_may_be_read": false,
   "outcome_adaptive_thresholds_prohibited": true,
   "shared_storage_read_only": true,
-  "physiological_inference_authorized": false,
-  "implementation_sha256": {
-    "empirical/priority7.py": "37cb61b65472ca5fec5ae30718dcbab0b352ce3df691aaa5a5f0531c6cbc16fe",
-    "scripts/build_priority7_epochs.py": "eef2af2d08c86640636351087273bd754a4757a081b1104bcadbdd1ea43bdc24",
-    "scripts/build_priority7_template.py": "27e174f8efe0ecc45b25c75bffb5fcb0544c6f3d126ca27fd3c5c34d18767619",
-    "scripts/audit_priority7_results.py": "8d88cb4410c4247a6e1288e27c1c2d57dc0732b8f62d45c276b8276dba15532a",
-    "scripts/run_priority7_benchmark.py": "14c66fd42bf277d767459e36cd22e2d0e1be7f7816be63701816d126f9f2f133",
-    "scripts/run_priority7_pipeline.py": "9ab6f5bacb3f729f4dd2eff0ab5b8408191c8225d5909fa15c3da1933919b6bc",
-    "scripts/run_priority7_tests.py": "2f0e413f6380d090c00e17871c3371615b53b33c0facedcb2a5af46f96e54468",
-    "priority7_protocol.md": "2ae0a39055d2498270db3250abd05db72e6d1a5cc42addff0422c36583836f7c"
-  }
+  "physiological_inference_authorized": false
 }

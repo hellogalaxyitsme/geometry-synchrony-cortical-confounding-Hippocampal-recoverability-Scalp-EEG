@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "protocol": "HIPP-HEAD-MODEL-UNCERTAINTY-v1",
+  "protocol": "uncertainty/head-model-v1",
   "hippocampal_forward_root": "<DERIVATIVES_ROOT>/hcp_hippunfold_forward_v1_1",
   "cortical_forward_root": "<DERIVATIVES_ROOT>/hcp_forward_population_v3_1_r2",
   "bem_root": "<DERIVATIVES_ROOT>/hcp_bem_solution_gate_v3_1",
@@ -9,35 +9,88 @@
   "status_root": "<DERIVATIVES_ROOT>/priority9_head_model_uncertainty_status_v1",
   "image": "hipp-source/mne-bem:1.10.2-r2",
   "image_id": "sha256:899192533f0601958300ccbfd009e7afc1c15825b035e7552a7008b01f62528a",
-  "implementation_sha256": {
-    "simulation/priority9.py": "a2a48d71564165ba9b5dbdf329ae6b74e2750dd372721db8f3af1aba085c33ad",
-    "scripts/run_priority9_tests.py": "385cf2413f0b7a11f95bf1a5784392de0c984462016480bf32ce298f1cc6c5ed",
-    "scripts/build_priority9_subject.py": "47a9fcae57432a180e363b6dfacbe88f7864191e1ee40d916d753ab3ce01f114",
-    "scripts/summarize_priority9.py": "0cb4847df207dce9d0e9a50e38b3d8733d8b0466ef6572de59f010e0ae1c9418",
-    "scripts/audit_priority9_results.py": "1f9e919d06b6dd5186c1bd6ab58afb50af11ebfc8e14a4a9b03d6a82bee26e4b",
-    "scripts/run_priority9_pipeline.py": "b82fd2dda725e6d3a2cc48c9495bccb74fffa1c9bc5758e90c1c9f93e8f0518a"
-  },
-  "subjects": ["100610", "110613", "135730", "175338", "304727", "567052", "749058", "987983"],
-  "pilot_subjects": ["100610", "987983"],
-  "nominal_conductivity_s_per_m": [0.3, 0.006, 0.3],
-  "conductivity_variants": [
-    {"name": "skull_0p003", "values_s_per_m": [0.3, 0.003, 0.3]},
-    {"name": "skull_0p012", "values_s_per_m": [0.3, 0.012, 0.3]},
-    {"name": "skull_0p018", "values_s_per_m": [0.3, 0.018, 0.3]}
+  "subjects": [
+    "100610",
+    "110613",
+    "135730",
+    "175338",
+    "304727",
+    "567052",
+    "749058",
+    "987983"
   ],
-  "electrode_displacement_mm": [2.5, 5.0, 10.0],
+  "pilot_subjects": [
+    "100610",
+    "987983"
+  ],
+  "nominal_conductivity_s_per_m": [
+    0.3,
+    0.006,
+    0.3
+  ],
+  "conductivity_variants": [
+    {
+      "name": "skull_0p003",
+      "values_s_per_m": [
+        0.3,
+        0.003,
+        0.3
+      ]
+    },
+    {
+      "name": "skull_0p012",
+      "values_s_per_m": [
+        0.3,
+        0.012,
+        0.3
+      ]
+    },
+    {
+      "name": "skull_0p018",
+      "values_s_per_m": [
+        0.3,
+        0.018,
+        0.3
+      ]
+    }
+  ],
+  "electrode_displacement_mm": [
+    2.5,
+    5.0,
+    10.0
+  ],
   "electrode_perturbation_seed": 20260902,
   "boundary_variants": [
-    {"name": "outer_skull_inward_0p25", "surface": "outer_skull.surf", "shift_mm": -0.25},
-    {"name": "outer_skull_outward_0p25", "surface": "outer_skull.surf", "shift_mm": 0.25},
-    {"name": "inner_skull_outward_0p25", "surface": "inner_skull.surf", "shift_mm": 0.25}
+    {
+      "name": "outer_skull_inward_0p25",
+      "surface": "outer_skull.surf",
+      "shift_mm": -0.25
+    },
+    {
+      "name": "outer_skull_outward_0p25",
+      "surface": "outer_skull.surf",
+      "shift_mm": 0.25
+    },
+    {
+      "name": "inner_skull_outward_0p25",
+      "surface": "inner_skull.surf",
+      "shift_mm": 0.25
+    }
   ],
-  "orientation_degrees": [5.0, 10.0, 20.0],
+  "orientation_degrees": [
+    5.0,
+    10.0,
+    20.0
+  ],
   "orientation_seed": 20260903,
   "cortical_anchors_per_hemisphere": 32,
   "cortical_smoothing_width_m": 0.02,
   "standardized_noise_fraction": 0.1,
-  "sphere_model": {"minimum_inner_relative_radius": 0.9, "source_clearance_fraction": 0.01, "maximum_inner_relative_radius": 0.98},
+  "sphere_model": {
+    "minimum_inner_relative_radius": 0.9,
+    "source_clearance_fraction": 0.01,
+    "maximum_inner_relative_radius": 0.98
+  },
   "bootstrap_replicates": 10000,
   "master_seed": 20260904,
   "max_workers": 2,

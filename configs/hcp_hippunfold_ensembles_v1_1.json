@@ -1,9 +1,8 @@
 {
   "schema_version": 1,
-  "protocol": "HIPP-HCP-HIPPUNFOLD-ENSEMBLES-v1.1",
+  "protocol": "hcp/source-ensembles-v1.1",
   "subjects_file": "configs/hcp_ya_50_subjects.txt",
   "subjects_file_sha256": "871f1655d334fdbe85ba111f072117b443d55b691e798234ae8c1ed997c25f06",
-  "priority1_protocol": "HIPP-HCP-HIPPUNFOLD-v1",
   "priority1_summary": "<DERIVATIVES_ROOT>/hippunfold_hcp50_status_v1/full50_summary.json",
   "priority1_summary_sha256": "861c486d19ec205f401bebff1f7df429270d05cb62a626c5ff0f7132dd1ab067",
   "priority1_pipeline_status": "<DERIVATIVES_ROOT>/hippunfold_hcp50_status_v1/priority1_pipeline_status.json",
@@ -14,55 +13,143 @@
   "status_root": "<DERIVATIVES_ROOT>/hcp_hippunfold_ensembles_status_v1_1",
   "mne_image": "hipp-source/mne-bem:1.10.2-r2",
   "mne_image_id": "sha256:899192533f0601958300ccbfd009e7afc1c15825b035e7552a7008b01f62528a",
-  "pilot_subjects": ["100610", "101006", "110613", "898176", "987983"],
+  "pilot_subjects": [
+    "100610",
+    "101006",
+    "110613",
+    "898176",
+    "987983"
+  ],
   "support": {
-    "hemisphere_families": ["left", "right", "bilateral"],
-    "focal_locations": ["anterior", "middle", "posterior"],
-    "focal_extents": [0.05, 0.10, 0.25, 0.50],
+    "hemisphere_families": [
+      "left",
+      "right",
+      "bilateral"
+    ],
+    "focal_locations": [
+      "anterior",
+      "middle",
+      "posterior"
+    ],
+    "focal_extents": [
+      0.05,
+      0.1,
+      0.25,
+      0.5
+    ],
     "include_whole_extent": true,
-    "endpoint_decile": 0.10,
+    "endpoint_decile": 0.1,
     "minimum_endpoint_separation_m": 0.015,
     "maximum_fraction_overshoot_patch_multiplier": 1.000001
   },
   "deterministic_phase": {
-    "wave_cycles": [0.25, 0.50, 1.0, 2.0]
+    "wave_cycles": [
+      0.25,
+      0.5,
+      1.0,
+      2.0
+    ]
   },
   "patch_coherence": {
-    "intrinsic_bin_widths": [0.05, 0.10, 0.25, 0.50, 1.0],
+    "intrinsic_bin_widths": [
+      0.05,
+      0.1,
+      0.25,
+      0.5,
+      1.0
+    ],
     "hemispheres_independent": true
   },
   "random_phase": {
-    "intrinsic_correlation_lengths": [0.05, 0.10, 0.25, 0.50],
+    "intrinsic_correlation_lengths": [
+      0.05,
+      0.1,
+      0.25,
+      0.5
+    ],
     "replicates": 32,
     "random_fourier_features": 128,
     "marginal_phase_standard_deviation_rad": 3.141592653589793,
     "master_seed": 20260830,
     "bilateral_hemispheres_independent": true,
     "supports": [
-      {"hemisphere": "left", "location": "whole", "extent": 1.0},
-      {"hemisphere": "right", "location": "whole", "extent": 1.0},
-      {"hemisphere": "bilateral", "location": "whole", "extent": 1.0},
-      {"hemisphere": "bilateral", "location": "anterior", "extent": 0.25},
-      {"hemisphere": "bilateral", "location": "middle", "extent": 0.25},
-      {"hemisphere": "bilateral", "location": "posterior", "extent": 0.25}
+      {
+        "hemisphere": "left",
+        "location": "whole",
+        "extent": 1.0
+      },
+      {
+        "hemisphere": "right",
+        "location": "whole",
+        "extent": 1.0
+      },
+      {
+        "hemisphere": "bilateral",
+        "location": "whole",
+        "extent": 1.0
+      },
+      {
+        "hemisphere": "bilateral",
+        "location": "anterior",
+        "extent": 0.25
+      },
+      {
+        "hemisphere": "bilateral",
+        "location": "middle",
+        "extent": 0.25
+      },
+      {
+        "hemisphere": "bilateral",
+        "location": "posterior",
+        "extent": 0.25
+      }
     ]
   },
   "orientation_mismatch": {
-    "angles_degrees": [15.0, 30.0, 60.0, 90.0],
+    "angles_degrees": [
+      15.0,
+      30.0,
+      60.0,
+      90.0
+    ],
     "tangent_axis": "projected_positive_head_y_with_deterministic_fallback",
     "supports": [
-      {"hemisphere": "left", "location": "whole", "extent": 1.0},
-      {"hemisphere": "right", "location": "whole", "extent": 1.0},
-      {"hemisphere": "bilateral", "location": "whole", "extent": 1.0},
-      {"hemisphere": "bilateral", "location": "anterior", "extent": 0.25},
-      {"hemisphere": "bilateral", "location": "middle", "extent": 0.25},
-      {"hemisphere": "bilateral", "location": "posterior", "extent": 0.25}
+      {
+        "hemisphere": "left",
+        "location": "whole",
+        "extent": 1.0
+      },
+      {
+        "hemisphere": "right",
+        "location": "whole",
+        "extent": 1.0
+      },
+      {
+        "hemisphere": "bilateral",
+        "location": "whole",
+        "extent": 1.0
+      },
+      {
+        "hemisphere": "bilateral",
+        "location": "anterior",
+        "extent": 0.25
+      },
+      {
+        "hemisphere": "bilateral",
+        "location": "middle",
+        "extent": 0.25
+      },
+      {
+        "hemisphere": "bilateral",
+        "location": "posterior",
+        "extent": 0.25
+      }
     ]
   },
   "standardized_noise_fraction": 0.1,
   "expected_sensors": 339,
   "expected_referenced_rank": 338,
-  "maximum_fixed_projection_relative_error": 1e-6,
+  "maximum_fixed_projection_relative_error": 1e-06,
   "maximum_numerical_bound_error": 1e-10,
   "minimum_disk_free_bytes": 100000000000,
   "max_workers": 3,
@@ -70,13 +157,5 @@
   "prohibit_outcome_adaptive_subject_replacement": true,
   "physiological_inference_authorized": false,
   "shared_storage_touched": false,
-  "implementation_sha256": {
-    "anatomical/hippunfold_ensembles.py": "b76e3dd8b25b49776caefab734f73e1e54337a0d97e571315e0d2536a389d9c6",
-    "scripts/build_hcp_hippunfold_ensembles.py": "630de0d6aa066c21eccb53a6d21ca823119ddf6f115f36f4645d44706a0c54be",
-    "scripts/run_hcp_hippunfold_ensembles.py": "9327033601e2826ade3867538bc2eea598798737b748f9b994d8de244c6f760a",
-    "scripts/summarize_hcp_hippunfold_ensembles.py": "8d16be4d3fc03ef1d0e6473d9ca9031cd993a5915a69de64ab1980a6613f7cc5",
-    "scripts/run_priority2_pipeline.py": "7c7701dd1757e3aa9e231bfe3d79fc250fa94eb3fbbcc83656c663c1cdad832a",
-    "scripts/run_hippunfold_ensemble_tests.py": "e37e84ce470745eadf230d417b2f767835040b980f1ab48d33b1471074fbcde0",
-    "hcp_hippunfold_ensembles_protocol.md": "5cd98da33ee732479ad413631f34b8a56ffbb1d89eb156d455f24f616f166e9c"
-  }
+  "forward_models_protocol": "hcp/hippunfold-forward-v1"
 }
