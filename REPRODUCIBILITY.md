@@ -1,13 +1,15 @@
 # End-to-End Reproducibility Guide
 
-This guide documents the exact execution commands, configuration files (`configs/`),
-intermediate-file dependencies and output tables for every numerical stage of the study.
+This guide documents exact command-line invocations (matching each script's `argparse`
+interface), versioned configuration files (`configs/`), prerequisite inputs,
+intermediate-file dependencies and manuscript/supplement table mappings.
 
-## 1. Environment and local paths
+## 1. Environment and portable local paths
 
-Set two environment variables pointing to your local dataset and derivative roots (and
+Export local paths to your raw datasets (`HIPP_DATA_ROOT`), derivatives/intermediate
+outputs (`HIPP_DERIVATIVES_ROOT`) and repository root (`HIPP_WORKSPACE_ROOT`), and
 replace the `<DATA_ROOT>`, `<DERIVATIVES_ROOT>` and `<WORKSPACE_ROOT>` placeholders
-inside `configs/*.json` accordingly):
+inside `configs/*.json` with those local paths:
 
 ```bash
 export HIPP_DATA_ROOT=/path/to/source_data
@@ -15,179 +17,357 @@ export HIPP_DERIVATIVES_ROOT=/path/to/derivatives
 export HIPP_WORKSPACE_ROOT=/path/to/this/repository
 ```
 
-All extended analysis scripts accept explicit CLI flags (`--help`) and default to
-`$HIPP_DATA_ROOT` and `$HIPP_DERIVATIVES_ROOT` so no Python source file needs to be
-edited. Obtain raw public datasets directly from their primary archives per
-`DATA_ACCESS.md`.
+Obtain raw neuroimaging and clinical datasets directly from their primary archives under
+their applicable data-use agreements (see `DATA_ACCESS.md`). All extended analysis
+scripts in `scripts/extended_analyses/` accept explicit CLI arguments (`--help`) and
+default to `$HIPP_DATA_ROOT` and `$HIPP_DERIVATIVES_ROOT`.
 
-## 2. Verification without external data (Stage 0)
+## 2. Self-contained verification without external data (Stage 0)
 
-Run the self-contained unit and theorem-stress suites immediately after cloning:
+Run the dependency-light unit tests and analytical stress checks immediately after
+cloning (no neuroimaging or clinical datasets required):
 
 ```bash
 python workflows/check_simulation_smoke.py
 python workflows/check_theorem_stress.py
+python workflows/check_hippunfold_geometry.py
+python workflows/check_source_ensembles.py
+python workflows/check_cortical_restriction.py
+python workflows/check_montage_information.py --output tmp/check_montage.json
+python workflows/check_head_model_uncertainty.py --output tmp/check_head_model.json
+python workflows/check_injection_benchmark.py --config configs/priority7b_cortical_method_control_v2.json --output tmp/check_injection.json
+python workflows/check_calibration.py --output tmp/check_calibration.json
 ```
 
-## 3. Ordered execution commands and intermediate-file chain
+## 3. Prerequisite upstream derivatives
 
-Each stage lists the primary output artifact(s) it writes and the downstream stage(s) or
-manuscript/supplement tables that consume them.
+Before executing Stages 1--12 on the original datasets, prepare three upstream derivative
+directories under `$HIPP_DERIVATIVES_ROOT`:
 
-### Stage 1: Individual BEM & HippUnfold laminar forward models (50 HCP-YA subjects)
-- **Inputs:** `$HIPP_DATA_ROOT/hcp_ya` (50 IDs in `configs/hcp_ya_50_subjects.txt`),
-  FreeSurfer and HippUnfold v2.0.0 surfaces.
-- **Commands:**
-  ```bash
-  python workflows/build_hippocampal_forward.py --config configs/hcp_hippunfold_v1.json
-  python workflows/summarize_hippocampal_forward.py --config configs/hcp_hippunfold_v1.json
-  ```
+1. **HCP-YA structural, BEM and legacy cortical forward bundle** (`$HCP_BEM_ROOT`,
+   `$HCP_LEGACY_ROOT`, `$HIPPUNFOLD_ROOT`): for the 50 subjects listed in
+   `configs/hcp_ya_50_subjects.txt`, run FreeSurfer, HippUnfold v2.0.0 (`--modality T1w`)
+   and MNE-Python 1.10.2 three-shell BEM forward generation (ico-4, conductivities
+   `0.3, 0.006, 0.3` S/m) via `anatomical/hcp_forward.py` using
+   `configs/hcp_population_forward_v3_1_r2.json`.
+2. **OpenNeuro `ds004752` input audit JSON** (`$DS_AUDIT`): JSON listing validated
+   eligible subjects (`sub-01`--`sub-12`, `sub-14`, `sub-15`), EDF/TSV file paths and
+   SHA-256 digests produced prior to epoch extraction.
+3. **Intracerebral stimulation (`ccepcoreg`) covariance cache** (`$CCEP_CACHE_ROOT`):
+   per-session robustly scaled Helmert covariance factors (`n1_peak`, `n2_peak`,
+   `integrated_pca3`) and `cache_report.json` extracted from `$HIPP_DATA_ROOT/ccepcoreg`
+   (excluding 0--10 ms post-pulse artifact; $\ge 120$ of 185 good channels) using the
+   utilities in `empirical/stimulation_control.py` and `configs/priority6_ccepcoreg_v1_1.json`.
+
+## 4. Ordered execution commands and intermediate-file chain
+
+Set shorthand variables for readability across all commands below:
+
+```bash
+D="$HIPP_DATA_ROOT"
+R="$HIPP_DERIVATIVES_ROOT"
+SUBS="configs/hcp_ya_50_subjects.txt"
+```
+
+### Stage 1: HippUnfold laminar forward models (50 HCP-YA anatomies; Sec. 2.3, 3.1)
+```bash
+for sub in $(cat "$SUBS"); do
+  python workflows/build_hippocampal_forward.py \
+    --config configs/hcp_hippunfold_v1.json \
+    --subject "$sub" \
+    --hippunfold-root "$R/hippunfold_v2" \
+    --bem-root "$R/hcp_bem_v3_1" \
+    --old-forward-root "$R/hcp_forward_population_v3_1_r2" \
+    --output "$R/hcp_hippunfold_forward_v1_1/$sub"
+done
+
+python workflows/summarize_hippocampal_forward.py \
+  --config configs/hcp_hippunfold_v1.json \
+  --full \
+  --output "$R/hcp_hippunfold_forward_v1_1/summary"
+```
 - **Produces:** per-subject `hippunfold-hippocampal-fixed-leadfield.npy`,
-  `hippunfold-hippocampal-source-metadata.npz`, `report.json` (used by Stages 2, 3, 4, 5, 7, 12).
+  `hippunfold-hippocampal-source-metadata.npz`, `report.json` (used by Stages 2, 3, 4, 5, 6, 7, 12).
 
-### Stage 2: Source geometry and synchrony ensembles (Sec. 3.1--3.2; Table 2, Table S1--S2)
-- **Commands:**
-  ```bash
-  python workflows/build_source_ensembles.py --config configs/hcp_hippunfold_ensembles_v1_1.json
-  python workflows/summarize_source_ensembles.py --config configs/hcp_hippunfold_ensembles_v1_1.json
-  python workflows/audit_retained_power_normalization.py --config configs/hcp_hippunfold_ensembles_v1_1.json
-  ```
-- **Produces:** subject-level and population ensemble summary CSVs under
-  `$HIPP_DERIVATIVES_ROOT/hcp_hippunfold_ensembles_v1_1/`.
-
-### Stage 3: Eq. (2) cancellation decomposition & minimum-norm cortical mimic cost (Table 2, Table S2)
-- **Inputs:** Stage 1 forward models and Stage 2 ensemble summaries.
-- **Command:**
-  ```bash
-  python scripts/extended_analyses/eq2_cancellation_decomposition.py \
+### Stage 2: Source geometry and synchrony ensembles (Sec. 3.1--3.2; Table 2, Tables S1--S2)
+```bash
+for sub in $(cat "$SUBS"); do
+  python workflows/build_source_ensembles.py \
     --config configs/hcp_hippunfold_ensembles_v1_1.json \
-    --output "$HIPP_DERIVATIVES_ROOT/extended_analyses_outputs/eq2_decomposition" \
-    --workers 16
-  ```
+    --subject "$sub" \
+    --forward-root "$R/hcp_hippunfold_forward_v1_1" \
+    --legacy-root "$R/hcp_forward_population_v3_1_r2" \
+    --output "$R/hcp_hippunfold_ensembles_v1_1/$sub"
+done
+
+python workflows/summarize_source_ensembles.py \
+  --config configs/hcp_hippunfold_ensembles_v1_1.json \
+  --subject-root "$R/hcp_hippunfold_ensembles_v1_1" \
+  --output "$R/hcp_hippunfold_ensembles_v1_1/summary"
+
+python workflows/audit_retained_power_normalization.py \
+  --config configs/hcp_hippunfold_ensembles_v1_1.json \
+  --forward-root "$R/hcp_hippunfold_forward_v1_1" \
+  --result-root "$R/hcp_hippunfold_ensembles_v1_1" \
+  --subject-table "$R/hcp_hippunfold_ensembles_v1_1/summary/subject_metrics.csv" \
+  --output "$R/hcp_hippunfold_ensembles_v1_1/audit"
+```
+
+### Stage 3: Eq. (2) cancellation decomposition & cortical mimic cost (Table 2, Table S2)
+```bash
+python scripts/extended_analyses/eq2_cancellation_decomposition.py \
+  --config configs/hcp_hippunfold_ensembles_v1_1.json \
+  --output "$R/extended_analyses_outputs/eq2_decomposition" \
+  --workers 16
+```
 - **Produces:** `eq2_decomposition_deterministic_population.csv`,
   `cortical_mimic_plausibility_subjects.csv`, `eq2_decomposition_report.json`.
 
 ### Stage 4: Cortical restriction ladder (Sec. 2.5, 3.3; Table 2 Panel C, Table S3)
-- **Commands:**
-  ```bash
-  python workflows/build_empirical_covariance_basis.py --config configs/priority5_cortical_restriction_v1_2.json
-  python workflows/build_cortical_restriction_subject.py --config configs/priority5_cortical_restriction_v1_2.json
-  python workflows/summarize_cortical_restriction.py --config configs/priority5_cortical_restriction_v1_2.json
-  ```
-- **Produces:** population residual-power ($S_R$) and synthetic false-attribution ($F_R$) CSVs.
+```bash
+python workflows/build_empirical_covariance_basis.py \
+  --config configs/priority5_cortical_restriction_v1_2.json \
+  --dataset "$D/ds004752" \
+  --audit "$R/ds004752_priority3_status_v1/input_audit_hashed_v1.json" \
+  --mode full \
+  --output "$R/priority5_cortical_restriction_v1_2/empirical_covariance"
 
-### Stage 5: Working-memory ds004752 temporal transfer & eight-method benchmark (Sec. 3.4; Table 3, Table S4)
-- **Inputs:** `$HIPP_DATA_ROOT/ds004752` and Stage 1 forward models.
-- **Commands:**
-  ```bash
-  python workflows/build_working_memory_epochs.py --config configs/ds004752_priority3_v1.json
-  python workflows/build_temporal_transfer_scores.py --config configs/ds004752_priority4_v1.json
-  python workflows/build_method_benchmark_epochs.py --config configs/priority7_method_benchmark_v1.json
-  python workflows/build_method_benchmark_template.py --config configs/priority7_method_benchmark_v1.json
-  python workflows/run_method_benchmark.py --config configs/priority7_method_benchmark_v1.json
-  ```
-- **Produces:** `$HIPP_DERIVATIVES_ROOT/priority7_method_benchmark_v1/full/` (epochs, 50
-  82-column templates, 7 baseline estimator AUCs; consumed by Stage 10 for IAS).
+for sub in $(cat "$SUBS"); do
+  python workflows/build_cortical_restriction_subject.py \
+    --subject "$sub" \
+    --config configs/priority5_cortical_restriction_v1_2.json \
+    --forward-root "$R/hcp_hippunfold_forward_v1_1" \
+    --legacy-root "$R/hcp_forward_population_v3_1_r2" \
+    --empirical-covariance "$R/priority5_cortical_restriction_v1_2/empirical_covariance/empirical_covariance_basis.npz" \
+    --output "$R/priority5_cortical_restriction_v1_2/subjects/$sub"
+done
+
+python workflows/summarize_cortical_restriction.py \
+  --config configs/priority5_cortical_restriction_v1_2.json \
+  --input-root "$R/priority5_cortical_restriction_v1_2/subjects" \
+  --subjects-file "$SUBS" \
+  --output "$R/priority5_cortical_restriction_v1_2/summary"
+```
+
+### Stage 5: Working-memory `ds004752` temporal transfer & method benchmark (Sec. 3.4; Table 3, Table S4)
+```bash
+python workflows/build_working_memory_epochs.py \
+  --config configs/ds004752_priority3_v1.json \
+  --dataset "$D/ds004752" \
+  --audit "$R/ds004752_priority3_status_v1/input_audit_hashed_v1.json" \
+  --hcp-forward-root "$R/hcp_hippunfold_forward_v1_1" \
+  --hcp-legacy-root "$R/hcp_forward_population_v3_1_r2" \
+  --mode full \
+  --output "$R/ds004752_priority3_v1/full"
+
+python workflows/build_temporal_transfer_scores.py \
+  --config configs/ds004752_priority4_v1.json \
+  --dataset "$D/ds004752" \
+  --audit "$R/ds004752_priority3_status_v1/input_audit_hashed_v1.json" \
+  --working_memory-root "$R/ds004752_priority3_v1/full" \
+  --working_memory-manifest "$R/ds004752_priority3_v1/full/manifest.json" \
+  --mode full \
+  --output "$R/ds004752_priority4_v1/full"
+
+python workflows/build_method_benchmark_epochs.py \
+  --config configs/priority7_method_benchmark_v1.json \
+  --dataset-root "$D/ds004752" \
+  --input-audit "$R/ds004752_priority3_status_v1/input_audit_hashed_v1.json" \
+  --temporal_transfer-root "$R/ds004752_priority4_v1/full" \
+  --output "$R/priority7_method_benchmark_v1/full/epochs"
+
+for sub in $(cat "$SUBS"); do
+  python workflows/build_method_benchmark_template.py \
+    --subject "$sub" \
+    --config configs/priority7_method_benchmark_v1.json \
+    --hippocampal-root "$R/hcp_hippunfold_forward_v1_1" \
+    --cortical-root "$R/hcp_forward_population_v3_1_r2" \
+    --output "$R/priority7_method_benchmark_v1/full/templates/$sub"
+done
+
+python workflows/run_method_benchmark.py \
+  --config configs/priority7_method_benchmark_v1.json \
+  --epochs-root "$R/priority7_method_benchmark_v1/full/epochs" \
+  --template-root "$R/priority7_method_benchmark_v1/full/templates" \
+  --mode full \
+  --output "$R/priority7_method_benchmark_v1/full"
+```
 
 ### Stage 6: Independent mesial-event validation, calibration & template associations (Sec. 3.4; Table S7)
-- **Commands:**
-  ```bash
-  python workflows/build_mesial_event_dataset.py --config configs/priority10_external_validation_v1.json
-  python workflows/run_mesial_event_analysis.py --config configs/priority10_external_validation_v1.json
-  python workflows/run_empirical_calibration.py --config configs/empirical_calibration_continuous_fp_v1.json
-  python workflows/run_association_statistics.py --config configs/manuscript_closure_v1.json
-  ```
-- **Produces:** mesial-event patient/network AUCs, calibration report (`total_energy_ratio = 1.4187`,
-  excess `0.4187`, consumed by Stage 7), and template-association bootstrap intervals.
+```bash
+python workflows/build_mesial_event_dataset.py \
+  --config configs/priority10_external_validation_v1.json \
+  --dataset-root "$D/mesial_eeg_seeg" \
+  --output "$R/priority10_external_validation_v1/epochs"
 
-### Stage 7: Recorded intracerebral stimulation (CCEP) conditional attribution & simulated-injection benchmark (Sec. 3.3, 3.5; Table 3)
-- **Inputs:** `$HIPP_DATA_ROOT/ccepcoreg`, Stage 1 forward models, Stage 6 calibration report.
-- **Commands:**
-  ```bash
-  python workflows/build_stimulation_template_bundle.py --config configs/priority6_ccepcoreg_v1_1.json
-  python workflows/run_stimulation_template.py --config configs/priority6_ccepcoreg_v1_1.json
-  python workflows/summarize_stimulation_control.py --config configs/priority6_ccepcoreg_v1_1.json
-  python workflows/run_injection_benchmark_pairs.py --config configs/priority7b_cortical_method_control_v2.json
-  python workflows/summarize_injection_benchmark.py --config configs/priority7b_cortical_method_control_v2.json
-  ```
-- **Produces:** `$HIPP_DERIVATIVES_ROOT/priority6_ccepcoreg_v1_1/full/summary/session_consensus.csv`,
-  `$HIPP_DERIVATIVES_ROOT/priority6_ccepcoreg_v1_1/cache/`, and template-consensus session scores
-  (consumed by Stages 8, 9, 10, 11).
+python workflows/build_mesial_event_predictions.py \
+  --config configs/priority10_external_validation_v1.json \
+  --epoch-root "$R/priority10_external_validation_v1/epochs" \
+  --hippocampal-root "$R/hcp_hippunfold_forward_v1_1" \
+  --cortical-root "$R/hcp_forward_population_v3_1_r2" \
+  --subjects "$SUBS" \
+  --output "$R/priority10_external_validation_v1/predictions"
+
+python workflows/run_mesial_event_analysis.py \
+  --config configs/priority10_external_validation_v1.json \
+  --epoch-root "$R/priority10_external_validation_v1/epochs" \
+  --prediction-root "$R/priority10_external_validation_v1/predictions" \
+  --output "$R/priority10_external_validation_v1/results"
+
+python workflows/run_empirical_calibration.py \
+  --config configs/empirical_calibration_continuous_fp_v1.json \
+  --p10-epoch-root "$R/priority10_external_validation_v1/epochs" \
+  --p4-root "$R/ds004752_priority4_v1/full" \
+  --dataset-root "$D/ds004752" \
+  --input-audit "$R/ds004752_priority3_status_v1/input_audit_hashed_v1.json" \
+  --output "$R/empirical_calibration_continuous_fp_v1"
+
+python workflows/run_association_statistics.py \
+  --config configs/manuscript_closure_v1.json \
+  --output "$R/manuscript_closure_v1"
+```
+
+### Stage 7: Intracerebral stimulation conditional attribution & simulated-injection benchmark (Sec. 3.3, 3.5; Table 3)
+```bash
+for sub in $(cat "$SUBS"); do
+  python workflows/build_stimulation_template_bundle.py \
+    --subject "$sub" \
+    --config configs/priority6_ccepcoreg_v1_1.json \
+    --hippunfold-root "$R/hcp_hippunfold_forward_v1_1" \
+    --cortical-root "$R/hcp_forward_population_v3_1_r2" \
+    --cortical_restriction-root "$R/priority5_cortical_restriction_v1_2/subjects" \
+    --output "$R/priority6_ccepcoreg_v1_1/bundles/$sub"
+done
+
+python workflows/run_stimulation_template.py \
+  --config configs/priority6_ccepcoreg_v1_1.json \
+  --cache-root "$R/priority6_ccepcoreg_v1_1/cache" \
+  --bundle-root "$R/priority6_ccepcoreg_v1_1/bundles" \
+  --output "$R/priority6_ccepcoreg_v1_1/full/results"
+
+python workflows/summarize_stimulation_control.py \
+  --config configs/priority6_ccepcoreg_v1_1.json \
+  --results-root "$R/priority6_ccepcoreg_v1_1/full/results" \
+  --expected-templates 50 \
+  --expected-patients 36 \
+  --expected-sessions 323 \
+  --output "$R/priority6_ccepcoreg_v1_1/full/summary"
+
+# Mismatched source-detector anatomy pairs (cyclic offset 17 across the 50 subjects)
+mapfile -t S < "$SUBS"
+for i in "${!S[@]}"; do
+  det="${S[$i]}"
+  src="${S[$(((i + 17) % ${#S[@]}))]}"
+  python workflows/run_injection_benchmark_pairs.py \
+    --config configs/priority7b_cortical_method_control_v2.json \
+    --detector-bundle "$R/priority6_ccepcoreg_v1_1/bundles/$det/bundle.npz" \
+    --source-bundle "$R/priority6_ccepcoreg_v1_1/bundles/$src/bundle.npz" \
+    --source-forward-dir "$R/hcp_hippunfold_forward_v1_1/$src" \
+    --cache-root "$R/priority6_ccepcoreg_v1_1/cache" \
+    --calibration-report "$R/empirical_calibration_continuous_fp_v1/report.json" \
+    --detector-subject "$det" \
+    --source-subject "$src" \
+    --output "$R/priority7b_v2/pairs/${det}__${src}"
+done
+
+python workflows/summarize_injection_benchmark.py \
+  --config configs/priority7b_cortical_method_control_v2.json \
+  --pair-root "$R/priority7b_v2/pairs" \
+  --output "$R/priority7b_v2/summary"
+```
 
 ### Stage 8: CCEP anatomical lobe, tissue-class and distance stratification (Table 3, Table S10)
-- **Command:**
-  ```bash
-  python scripts/extended_analyses/ccep_anatomical_stratification.py \
-    --ccep-root "$HIPP_DATA_ROOT/ccepcoreg" \
-    --audit "$HIPP_DERIVATIVES_ROOT/ccepcoreg_priority6_status_v1/input_audit_v3.json" \
-    --hcp-root "$HIPP_DATA_ROOT/hcp_ya" \
-    --p6-session-csv "$HIPP_DERIVATIVES_ROOT/priority6_ccepcoreg_v1_1/full/summary/session_consensus.csv" \
-    --p7b-consensus-csv results/priority7b_v2_template_consensus_session_scores.csv \
-    --p7b-patient-csv results/priority7b_v2_patient_metrics.csv \
-    --output "$HIPP_DERIVATIVES_ROOT/extended_analyses_outputs/ccep_stratification"
-  ```
-- **Produces:** `ccep_323_sessions_anatomy.csv` (consumed by Stages 9, 10, 11) and
-  `p7b_v2_stratified_by_tissue_and_region.csv`.
+```bash
+python scripts/extended_analyses/ccep_anatomical_stratification.py \
+  --ccep-root "$D/ccepcoreg" \
+  --audit "$R/ccepcoreg_priority6_status_v1/input_audit_v3.json" \
+  --hcp-root "$D/hcp_ya" \
+  --p6-session-csv "$R/priority6_ccepcoreg_v1_1/full/summary/session_consensus.csv" \
+  --p7b-consensus-csv "$R/priority7b_v2/summary/template_consensus_session_scores.csv" \
+  --p7b-patient-csv "$R/priority7b_v2/summary/patient_metrics.csv" \
+  --output "$R/extended_analyses_outputs/ccep_stratification"
+```
 
 ### Stage 9: Structured FastICA ablation (Table 3, Tables S5--S6)
-- **Command:**
-  ```bash
-  python scripts/extended_analyses/blind_fastica_ablation.py \
-    --config configs/priority7b_cortical_method_control_v2.json \
-    --ccep-root "$HIPP_DATA_ROOT/ccepcoreg" \
-    --audit "$HIPP_DERIVATIVES_ROOT/ccepcoreg_priority6_status_v1/input_audit_v3.json" \
-    --frozen-consensus results/priority7b_v2_template_consensus_session_scores.csv \
-    --ccep-anatomy-csv "$HIPP_DERIVATIVES_ROOT/extended_analyses_outputs/ccep_stratification/ccep_323_sessions_anatomy.csv" \
-    --output "$HIPP_DERIVATIVES_ROOT/extended_analyses_outputs/fastica_ablation" \
-    --workers 16
-  ```
-- **Produces:** `session_ica_cache/` (consumed by Stages 10, 11),
-  `fastica_ablation_consensus_scores.csv`, `fastica_method_summary.csv`, `fastica_paired_contrasts.csv`.
+```bash
+python scripts/extended_analyses/blind_fastica_ablation.py \
+  --config configs/priority7b_cortical_method_control_v2.json \
+  --ccep-root "$D/ccepcoreg" \
+  --audit "$R/ccepcoreg_priority6_status_v1/input_audit_v3.json" \
+  --frozen-consensus "$R/priority7b_v2/summary/template_consensus_session_scores.csv" \
+  --ccep-anatomy-csv "$R/extended_analyses_outputs/ccep_stratification/ccep_323_sessions_anatomy.csv" \
+  --output "$R/extended_analyses_outputs/fastica_ablation" \
+  --workers 16
+```
 
 ### Stage 10: Depth-balanced IAS benchmark & extra-mesial subsets (Table 3, Tables S4--S6, S10)
-- **Command:**
-  ```bash
-  python scripts/extended_analyses/ias_depth_balanced_benchmark.py \
-    --config configs/priority7b_cortical_method_control_v2.json \
-    --p7-root "$HIPP_DERIVATIVES_ROOT/priority7_method_benchmark_v1/full" \
-    --ica-cache-dir "$HIPP_DERIVATIVES_ROOT/extended_analyses_outputs/fastica_ablation/session_ica_cache" \
-    --fastica-consensus-csv "$HIPP_DERIVATIVES_ROOT/extended_analyses_outputs/fastica_ablation/fastica_ablation_consensus_scores.csv" \
-    --ccep-anatomy-csv "$HIPP_DERIVATIVES_ROOT/extended_analyses_outputs/ccep_stratification/ccep_323_sessions_anatomy.csv" \
-    --p6-session-csv "$HIPP_DERIVATIVES_ROOT/priority6_ccepcoreg_v1_1/full/summary/session_consensus.csv" \
-    --output "$HIPP_DERIVATIVES_ROOT/extended_analyses_outputs/ias_benchmark" \
-    --workers 16
-  ```
-- **Produces:** `ias_ds004752_patient_aucs.csv`, `all_methods_extra_mesial_subsets.csv`,
-  `ias_paired_contrasts.csv`, `ias_benchmark_report.json`.
+```bash
+python scripts/extended_analyses/ias_depth_balanced_benchmark.py \
+  --config configs/priority7b_cortical_method_control_v2.json \
+  --p7-root "$R/priority7_method_benchmark_v1/full" \
+  --ica-cache-dir "$R/extended_analyses_outputs/fastica_ablation/session_ica_cache" \
+  --fastica-consensus-csv "$R/extended_analyses_outputs/fastica_ablation/fastica_ablation_consensus_scores.csv" \
+  --ccep-anatomy-csv "$R/extended_analyses_outputs/ccep_stratification/ccep_323_sessions_anatomy.csv" \
+  --p6-session-csv "$R/priority6_ccepcoreg_v1_1/full/summary/session_consensus.csv" \
+  --output "$R/extended_analyses_outputs/ias_benchmark" \
+  --workers 16
+```
 
-### Stage 11: Matched-background and multi-energy sensitivity (Sec. 3.5; Online Resource 1 Table S11)
-- **Command:**
-  ```bash
-  python scripts/extended_analyses/matched_background_energy_sensitivity.py \
-    --config configs/priority7b_cortical_method_control_v2.json \
-    --ica-cache-dir "$HIPP_DERIVATIVES_ROOT/extended_analyses_outputs/fastica_ablation/session_ica_cache" \
-    --ccep-anatomy-csv "$HIPP_DERIVATIVES_ROOT/extended_analyses_outputs/ccep_stratification/ccep_323_sessions_anatomy.csv" \
-    --out-dir "$HIPP_DERIVATIVES_ROOT/extended_analyses_outputs/matched_bg_energy" \
-    --workers 24
-  ```
-- **Produces:** `matched_bg_energy_summary.csv` (all 3 arms $\times$ 3 energy scales $\times$ 2 subsets with 95% patient-bootstrap intervals).
+### Stage 11: Matched-background and multi-energy sensitivity (Sec. 3.5; Table S11)
+```bash
+python scripts/extended_analyses/matched_background_energy_sensitivity.py \
+  --config configs/priority7b_cortical_method_control_v2.json \
+  --ica-cache-dir "$R/extended_analyses_outputs/fastica_ablation/session_ica_cache" \
+  --ccep-anatomy-csv "$R/extended_analyses_outputs/ccep_stratification/ccep_323_sessions_anatomy.csv" \
+  --out-dir "$R/extended_analyses_outputs/matched_bg_energy" \
+  --workers 24
+```
 
 ### Stage 12: Montage, head-model and coupling robustness (Sec. 3.6; Tables S8--S9)
-- **Commands:**
-  ```bash
-  python workflows/build_montage_subject.py --config configs/priority8_montage_value_v1.json
-  python workflows/summarize_montage_information.py --config configs/priority8_montage_value_v1.json
-  python workflows/build_head_model_subject.py --config configs/priority9_head_model_uncertainty_v1.json
-  python workflows/summarize_head_model_uncertainty.py --config configs/priority9_head_model_uncertainty_v1.json
-  python workflows/run_distribution_coupling.py --config configs/distribution_coupling_robustness_v1.json
-  ```
+```bash
+for sub in $(cat "$SUBS"); do
+  python workflows/build_montage_subject.py \
+    --subject "$sub" \
+    --config configs/priority8_montage_value_v1.json \
+    --hippocampal-root "$R/hcp_hippunfold_forward_v1_1" \
+    --cortical-root "$R/hcp_forward_population_v3_1_r2" \
+    --output "$R/priority8_montage_value_v1/subjects/$sub"
 
-## 4. Data-use boundaries and determinism
+  python workflows/build_head_model_subject.py \
+    --subject "$sub" \
+    --config configs/priority9_head_model_uncertainty_v1.json \
+    --hippocampal-root "$R/hcp_hippunfold_forward_v1_1" \
+    --cortical-root "$R/hcp_forward_population_v3_1_r2" \
+    --bem-root "$R/hcp_bem_v3_1" \
+    --output "$R/priority9_head_model_uncertainty_v1/subjects/$sub"
+done
 
-- Restricted or credentialed neuroimaging and clinical intracranial datasets are not
-  redistributed. `configs/hcp_ya_50_subjects.txt` contains only the 50 public 6-digit
-  HCP-YA subject identifiers with no demographic or restricted phenotypic fields.
-- Random seeds are fixed inside each configuration JSON and script. Exact last-digit
-  floating-point outputs may vary slightly across BLAS/LAPACK or FreeSurfer/HippUnfold
-  builds, while population medians, bootstrap intervals and Holm-corrected test decisions
-  are deterministic given the derived forward bundles.
+python workflows/summarize_montage_information.py \
+  --config configs/priority8_montage_value_v1.json \
+  --subject-root "$R/priority8_montage_value_v1/subjects" \
+  --subjects "$SUBS" \
+  --output "$R/priority8_montage_value_v1/summary"
+
+python workflows/summarize_head_model_uncertainty.py \
+  --config configs/priority9_head_model_uncertainty_v1.json \
+  --subject-root "$R/priority9_head_model_uncertainty_v1/subjects" \
+  --subjects "$SUBS" \
+  --fem-report "$R/priority9_head_model_uncertainty_v1/fem_report.json" \
+  --output "$R/priority9_head_model_uncertainty_v1/summary"
+
+python workflows/run_distribution_coupling.py \
+  --config configs/distribution_coupling_robustness_v1.json \
+  --output "$R/distribution_coupling_robustness_v1"
+```
+
+## 5. Data-use boundaries and determinism
+
+- Original neuroimaging and clinical intracranial recordings are obtained under their
+  applicable archive/investigator access conditions (`DATA_ACCESS.md`) and are not
+  redistributed here. `configs/hcp_ya_50_subjects.txt` contains only the 50 public
+  6-digit HCP-YA identifiers with no demographic or restricted phenotypic fields.
+- Random seeds are fixed inside each configuration JSON and analysis script. Exact
+  last-digit floating-point values may vary slightly across BLAS/LAPACK or
+  FreeSurfer/HippUnfold builds, while population medians, 95% percentile bootstrap
+  intervals and Holm-corrected test decisions are deterministic given the derived
+  forward bundles.

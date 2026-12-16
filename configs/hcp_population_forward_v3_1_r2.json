@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "protocol": "HIPP-HCP-POPULATION-FORWARD-v3.1",
+  "protocol": "hcp/population-forward-v3.1",
   "revision": "r2-hash-linked-geometry-provenance",
   "cohort_protocol": "HIPP-HCP-YA-2025-v1",
   "subjects_file": "configs/hcp_ya_50_subjects.txt",
@@ -25,36 +25,45 @@
   "bem_geometry_protocol": "HIPP-HCP-ADAPTIVE-OUTER-INSET-SURFACE-GATE-v3.1",
   "mne_image": "hipp-source/mne-bem:1.10.2-r2",
   "mne_image_id": "sha256:899192533f0601958300ccbfd009e7afc1c15825b035e7552a7008b01f62528a",
-  "implementation_sha256": {
-    "scripts/run_hcp_v3_population_forward.py": "04dea8f79baf115b5bb76b832087dca12e9761630aa83eda9b5d4e928d3973d6",
-    "scripts/run_hcp_population_forward.py": "118017b3d313ac4074487f9d85763ce7e0197cdf09c4e0c6b4cf8ba16bfa9f6c",
-    "scripts/run_hcp_forward_smoke.py": "4315680cafee2e25738bd52ada825ebd10842449c778c975068328bd272d84cd",
-    "scripts/build_hcp_forward_smoke.py": "883a544adb534c614624d24794a2543b503b50d749bbede140c68ac7d4af72bd",
-    "scripts/build_hcp_population_metrics.py": "169a39a5a1bc99d5e634b2cf45808b0d94f20a633d7023af950713878e4c391a",
-    "scripts/run_hcp_population_tests.py": "6172d2dcb9dc5419f2cce177b56f88e2de4c48691bd017dcaa57144706dde30f",
-    "anatomical/bundle.py": "f8213b375cf92048fc36572fca93e9d8b571dfe3fc316a1b1212f4aebc915c31",
-    "anatomical/convergence.py": "995c6246bc2d333a90eeb01a1f4cee88485c765ed05f67e35f94016e2bdd0839",
-    "anatomical/hcp_forward.py": "5bac03dba613baeeb9ba22edf6bff6937180e1fb1e7971678da6ab2f94b68a3c",
-    "anatomical/nested_source.py": "7bcbcbe557a4ca1a210dc3bef3806d4fe34019744eb8d0cbaf39d10c078789c0",
-    "anatomical/population.py": "49411cb5c1c38971f53cb5c64c9c7c7c5d326d1095ee043c1405e02b393516bc",
-    "theory/recoverability.py": "e89e1823fe0df4e0713e1bda470c0b94e175c028324076792fd2302e75ce441e"
-  },
   "montage": "standard_1005",
   "cortical_surface": "white",
   "hippocampal_spatial_bin_mm": 2.0,
   "cortical_spatial_bin_mm": 8.0,
   "normal_bin_width": 0.5,
   "hippocampal_smoothing_sigma_voxels": 1.0,
-  "engineering_noise_rms_v": 1e-6,
+  "engineering_noise_rms_v": 1e-06,
   "source_levels": [
-    {"name": "coarse", "hippocampal_spatial_bin_mm": 8.0, "cortical_spatial_bin_mm": 32.0},
-    {"name": "medium", "hippocampal_spatial_bin_mm": 4.0, "cortical_spatial_bin_mm": 16.0},
-    {"name": "reference", "hippocampal_spatial_bin_mm": 2.0, "cortical_spatial_bin_mm": 8.0}
+    {
+      "name": "coarse",
+      "hippocampal_spatial_bin_mm": 8.0,
+      "cortical_spatial_bin_mm": 32.0
+    },
+    {
+      "name": "medium",
+      "hippocampal_spatial_bin_mm": 4.0,
+      "cortical_spatial_bin_mm": 16.0
+    },
+    {
+      "name": "reference",
+      "hippocampal_spatial_bin_mm": 2.0,
+      "cortical_spatial_bin_mm": 8.0
+    }
   ],
   "population_analysis": {
     "standardized_noise_fraction": 0.1,
-    "cortical_rank_ladder": [8, 16, 32, 64, 128, 338],
-    "source_regimes": ["incoherent", "coherent", "traveling_wave"],
+    "cortical_rank_ladder": [
+      8,
+      16,
+      32,
+      64,
+      128,
+      338
+    ],
+    "source_regimes": [
+      "incoherent",
+      "coherent",
+      "traveling_wave"
+    ],
     "bootstrap_seed": 20260827,
     "bootstrap_replicates": 10000,
     "minimum_complete_subjects": 50,
@@ -66,7 +75,11 @@
   },
   "batch": {
     "max_workers": 3,
-    "pilot_subjects": ["100610", "101006", "110613"],
+    "pilot_subjects": [
+      "100610",
+      "101006",
+      "110613"
+    ],
     "prohibit_outcome_adaptive_replacement": true,
     "require_all_50_before_aggregation": true
   },

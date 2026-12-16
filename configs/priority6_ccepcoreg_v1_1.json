@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "protocol": "HIPP-ADVERSARIAL-CORTICAL-CONTROL-v1",
+  "protocol": "cortical-control/adversarial-stimulation-v1",
   "execution_revision": "v1_1",
   "supersedes_execution_revision": "v1_0_failed_detector_calibration",
   "dataset_root": "<DATA_ROOT>/ccepcoreg",
@@ -14,15 +14,42 @@
   "status_root": "<DERIVATIVES_ROOT>/priority6_ccepcoreg_status_v1_1",
   "image": "hipp-source/mne-bem:1.10.2-r2",
   "image_id": "sha256:899192533f0601958300ccbfd009e7afc1c15825b035e7552a7008b01f62528a",
-  "pilot_hcp_subjects": ["100610", "101006", "110613", "898176", "987983"],
-  "pilot_ccepcoreg_subjects": ["sub-01", "sub-02", "sub-03", "sub-04", "sub-05"],
+  "pilot_hcp_subjects": [
+    "100610",
+    "101006",
+    "110613",
+    "898176",
+    "987983"
+  ],
+  "pilot_ccepcoreg_subjects": [
+    "sub-01",
+    "sub-02",
+    "sub-03",
+    "sub-04",
+    "sub-05"
+  ],
   "windows": {
     "zero_time_seconds": 0.3,
-    "baseline_seconds": [-0.3, -0.01],
-    "n1_response_seconds": [0.01, 0.05],
-    "n2_response_seconds": [0.05, 0.3],
-    "n1_baseline_seconds": [-0.3, -0.26],
-    "n2_baseline_seconds": [-0.26, -0.01],
+    "baseline_seconds": [
+      -0.3,
+      -0.01
+    ],
+    "n1_response_seconds": [
+      0.01,
+      0.05
+    ],
+    "n2_response_seconds": [
+      0.05,
+      0.3
+    ],
+    "n1_baseline_seconds": [
+      -0.3,
+      -0.26
+    ],
+    "n2_baseline_seconds": [
+      -0.26,
+      -0.01
+    ],
     "integrated_pca_components": 3,
     "primary_endpoint": "integrated_pca3"
   },
@@ -45,19 +72,60 @@
   },
   "hippocampal_probes": {
     "supports": [
-      {"hemisphere": "left", "location": "whole", "extent": 1.0},
-      {"hemisphere": "right", "location": "whole", "extent": 1.0},
-      {"hemisphere": "bilateral", "location": "whole", "extent": 1.0},
-      {"hemisphere": "bilateral", "location": "anterior", "extent": 0.25},
-      {"hemisphere": "bilateral", "location": "middle", "extent": 0.25},
-      {"hemisphere": "bilateral", "location": "posterior", "extent": 0.25}
+      {
+        "hemisphere": "left",
+        "location": "whole",
+        "extent": 1.0
+      },
+      {
+        "hemisphere": "right",
+        "location": "whole",
+        "extent": 1.0
+      },
+      {
+        "hemisphere": "bilateral",
+        "location": "whole",
+        "extent": 1.0
+      },
+      {
+        "hemisphere": "bilateral",
+        "location": "anterior",
+        "extent": 0.25
+      },
+      {
+        "hemisphere": "bilateral",
+        "location": "middle",
+        "extent": 0.25
+      },
+      {
+        "hemisphere": "bilateral",
+        "location": "posterior",
+        "extent": 0.25
+      }
     ],
-    "wave_cycles": [0.0, 1.0],
-    "injection_support": {"hemisphere": "bilateral", "location": "middle", "extent": 0.25, "wave_cycles": 0.0},
-    "support_construction": {"endpoint_decile": 0.1, "minimum_endpoint_separation_m": 0.015}
+    "wave_cycles": [
+      0.0,
+      1.0
+    ],
+    "injection_support": {
+      "hemisphere": "bilateral",
+      "location": "middle",
+      "extent": 0.25,
+      "wave_cycles": 0.0
+    },
+    "support_construction": {
+      "endpoint_decile": 0.1,
+      "minimum_endpoint_separation_m": 0.015
+    }
   },
   "restrictions": {
-    "primary": ["unrestricted", "empirical_covariance", "smooth", "support", "sparse_k4"],
+    "primary": [
+      "unrestricted",
+      "empirical_covariance",
+      "smooth",
+      "support",
+      "sparse_k4"
+    ],
     "smooth_anchors_per_hemisphere": 32,
     "smooth_width_m": 0.02,
     "support_radius_m": 0.04,
@@ -70,14 +138,27 @@
   "detector": {
     "reporting_threshold": 0.1,
     "primary_score": "conditional_hippocampal_fraction_of_cortical_residual",
-    "mandatory_companion_scores": ["total_attribution_fraction", "cortical_residual_energy_fraction"],
+    "mandatory_companion_scores": [
+      "total_attribution_fraction",
+      "cortical_residual_energy_fraction"
+    ],
     "scan_aggregation_within_template": "maximum_conditional_score_over_12_frozen_hippocampal_probes",
     "primary_template_aggregation": "median_over_50_hcp_anatomies",
-    "stress_template_aggregations": ["p95", "maximum"],
+    "stress_template_aggregations": [
+      "p95",
+      "maximum"
+    ],
     "primary_population_unit": "patient",
-    "injection_energy_ratios": [0.25, 1.0, 4.0]
+    "injection_energy_ratios": [
+      0.25,
+      1.0,
+      4.0
+    ]
   },
-  "summary": {"bootstrap_replicates": 10000, "bootstrap_seed": 20260830},
+  "summary": {
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 20260830
+  },
   "gates": {
     "numerical_fraction_tolerance": 1e-10,
     "maximum_unrestricted_score": 1e-12,

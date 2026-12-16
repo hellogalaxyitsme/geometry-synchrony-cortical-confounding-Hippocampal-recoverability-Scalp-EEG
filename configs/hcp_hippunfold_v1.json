@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "protocol": "HIPP-HCP-HIPPUNFOLD-v1",
+  "protocol": "hcp/hippunfold-forward-v1",
   "subjects_file": "configs/hcp_ya_50_subjects.txt",
   "subjects_file_sha256": "871f1655d334fdbe85ba111f072117b443d55b691e798234ae8c1ed997c25f06",
   "input_root": "<DATA_ROOT>/HCP_YA_2025/ExtractedStructuralRecommended",
@@ -59,7 +59,10 @@
   "output_space": "T1w",
   "surface_density": "8k",
   "laminar_coordinate_method": "equivol",
-  "autotop_labels": ["hipp", "dentate"],
+  "autotop_labels": [
+    "hipp",
+    "dentate"
+  ],
   "primary_source_label": "hipp",
   "dentate_policy": "generated and audited as a separate topology; excluded from the primary CA/subiculum forward operator",
   "source_adapter_revision": 2,
@@ -68,12 +71,27 @@
   "montage": "standard_1005",
   "normal_bin_width": 0.5,
   "source_levels": [
-    {"name": "coarse", "hippocampal_spatial_bin_mm": 8.0},
-    {"name": "medium", "hippocampal_spatial_bin_mm": 4.0},
-    {"name": "reference", "hippocampal_spatial_bin_mm": 2.0}
+    {
+      "name": "coarse",
+      "hippocampal_spatial_bin_mm": 8.0
+    },
+    {
+      "name": "medium",
+      "hippocampal_spatial_bin_mm": 4.0
+    },
+    {
+      "name": "reference",
+      "hippocampal_spatial_bin_mm": 2.0
+    }
   ],
   "standardized_noise_fraction": 0.1,
-  "pilot_subjects": ["100610", "101006", "110613", "898176", "987983"],
+  "pilot_subjects": [
+    "100610",
+    "101006",
+    "110613",
+    "898176",
+    "987983"
+  ],
   "container": {
     "cores": 24,
     "memory": "110g",

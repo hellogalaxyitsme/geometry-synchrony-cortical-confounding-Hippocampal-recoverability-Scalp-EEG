@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "protocol": "HIPP-KOESSLER-EXTERNAL-VALIDATION-v1",
+  "protocol": "mesial-events/external-validation-v1",
   "dataset_root": "<DATA_ROOT>/mesial_eeg_seeg",
   "data_subdirectory": "DataBase_BrainTopo",
   "hippocampal_forward_root": "<DERIVATIVES_ROOT>/hcp_hippunfold_forward_v1_1",
@@ -11,38 +11,94 @@
   "image_id": "sha256:899192533f0601958300ccbfd009e7afc1c15825b035e7552a7008b01f62528a",
   "hcp_subjects_file": "configs/hcp_ya_50_subjects.txt",
   "hcp_subjects_file_sha256": "871f1655d334fdbe85ba111f072117b443d55b691e798234ae8c1ed997c25f06",
-  "implementation_sha256": {
-    "empirical/priority10.py": "4c30430f30ee25b79a36878f386e8e3e749f283dbbb68355aa96a718182dddeb",
-    "scripts/build_priority10_dataset.py": "673c020dd84ef16736b2766416d505e376d63593bcbe69b57e380692017b3126",
-    "scripts/build_priority10_predictions.py": "c174e59160ea921645099c4fa75a2684ac10842f9c06ec7879b4e529dcacd1b6",
-    "scripts/run_priority10_analysis.py": "ca25e6a3a8bd58328063813e7930810c06171bf9206b3fd47120734d8793e0e4",
-    "scripts/run_priority10_tests.py": "8fcfaf31b1ac2b0d87335921a4e1b15fb423920a1e9ea106f288bba3e010454a",
-    "scripts/audit_priority10_results.py": "81ad2dc417fed08d631fce0e3d20d0913b48c680b8dfac99d4568def5502c9d7",
-    "scripts/run_priority10_pipeline.py": "b7a09fe1a11c1c7f0f9d48bdbcdfb4a31af116544301830811728764390cce2c"
-  },
-  "pilot_hcp_subjects": ["100610", "101006", "110613", "898176", "987983"],
+  "pilot_hcp_subjects": [
+    "100610",
+    "101006",
+    "110613",
+    "898176",
+    "987983"
+  ],
   "networks": [
-    {"id": "P1_N1", "patient": "P1"}, {"id": "P1_N2", "patient": "P1"},
-    {"id": "P2_N3", "patient": "P2"}, {"id": "P3_N4", "patient": "P3"},
-    {"id": "P3_N5", "patient": "P3"}, {"id": "P4_N6", "patient": "P4"},
-    {"id": "P5_N7", "patient": "P5"}, {"id": "P6_N8", "patient": "P6"},
-    {"id": "P7_N9", "patient": "P7"}
+    {
+      "id": "P1_N1",
+      "patient": "P1"
+    },
+    {
+      "id": "P1_N2",
+      "patient": "P1"
+    },
+    {
+      "id": "P2_N3",
+      "patient": "P2"
+    },
+    {
+      "id": "P3_N4",
+      "patient": "P3"
+    },
+    {
+      "id": "P3_N5",
+      "patient": "P3"
+    },
+    {
+      "id": "P4_N6",
+      "patient": "P4"
+    },
+    {
+      "id": "P5_N7",
+      "patient": "P5"
+    },
+    {
+      "id": "P6_N8",
+      "patient": "P6"
+    },
+    {
+      "id": "P7_N9",
+      "patient": "P7"
+    }
   ],
   "signal": {
-    "sampling_frequency_hz": 512.0, "samples_per_epoch": 512, "t0_sample": 256,
-    "bandpass_hz": [1.5, 30.0], "butterworth_order": 4, "artifact_peak_uv": 150.0,
-    "event_half_width_ms": 50.0, "baseline_center_ms": -300.0, "control_center_ms": 300.0,
-    "training_fraction": 0.6, "covariance_shrinkage": 0.1
+    "sampling_frequency_hz": 512.0,
+    "samples_per_epoch": 512,
+    "t0_sample": 256,
+    "bandpass_hz": [
+      1.5,
+      30.0
+    ],
+    "butterworth_order": 4,
+    "artifact_peak_uv": 150.0,
+    "event_half_width_ms": 50.0,
+    "baseline_center_ms": -300.0,
+    "control_center_ms": 300.0,
+    "training_fraction": 0.6,
+    "covariance_shrinkage": 0.1
   },
-  "averaging_ladder": [1, 5, 10, 25, 50, 100],
+  "averaging_ladder": [
+    1,
+    5,
+    10,
+    25,
+    50,
+    100
+  ],
   "prediction": {
-    "cortical_anchors_per_hemisphere": 32, "cortical_smoothing_width_m": 0.02,
-    "reference_signal_to_cortical_variance": 0.1, "cortical_variance_ratio": 1.0,
-    "sensor_noise_variance_fraction": 0.1, "ensembles": ["bilateral_coherent", "bilateral_wave1"]
+    "cortical_anchors_per_hemisphere": 32,
+    "cortical_smoothing_width_m": 0.02,
+    "reference_signal_to_cortical_variance": 0.1,
+    "cortical_variance_ratio": 1.0,
+    "sensor_noise_variance_fraction": 0.1,
+    "ensembles": [
+      "bilateral_coherent",
+      "bilateral_wave1"
+    ]
   },
-  "bootstrap_replicates": 10000, "master_seed": 20260901,
-  "container_cpus": 2, "blas_threads": 2,
-  "minimum_disk_free_bytes": 50000000000, "runtime_network": "none",
-  "participants_tsv_may_be_read": false, "heldout_depth_waveform_may_enter_scalp_solution": false,
-  "shared_storage_read_only": true, "physiological_generalization_beyond_mesial_spikes_authorized": false
+  "bootstrap_replicates": 10000,
+  "master_seed": 20260901,
+  "container_cpus": 2,
+  "blas_threads": 2,
+  "minimum_disk_free_bytes": 50000000000,
+  "runtime_network": "none",
+  "participants_tsv_may_be_read": false,
+  "heldout_depth_waveform_may_enter_scalp_solution": false,
+  "shared_storage_read_only": true,
+  "physiological_generalization_beyond_mesial_spikes_authorized": false
 }

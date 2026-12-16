@@ -1,13 +1,16 @@
 {
   "schema_version": 2,
-  "protocol": "HIPP-DISTRIBUTION-COUPLING-ROBUSTNESS-v1",
+  "protocol": "robustness/distribution-coupling-v1",
   "revision": "r2-explicit-zero-sum-contrast",
   "status": "frozen_before_execution",
-  "implementation_sha256": {
-    "scripts/run_distribution_coupling_robustness.py": "abb207f9a8efafb04f5d94ab925ba25b656653450090899009857fdfa4d8455a"
-  },
   "scope": "compact robustness closure using existing validated operators only",
-  "hcp_subjects": ["100610", "101006", "110613", "898176", "987983"],
+  "hcp_subjects": [
+    "100610",
+    "101006",
+    "110613",
+    "898176",
+    "987983"
+  ],
   "hcp_subjects_selection": "preexisting_priority8_pilot_subset_from_frozen_50_subject_cohort",
   "hippocampal_forward_root": "<DERIVATIVES_ROOT>/hcp_hippunfold_forward_v1_1",
   "cortical_forward_root": "<DERIVATIVES_ROOT>/hcp_forward_population_v3_1_r2",
@@ -17,14 +20,22 @@
   "hippocampal_sensor_modes": 3,
   "distributions": {
     "gaussian": {},
-    "student_t": {"degrees_of_freedom": 3},
+    "student_t": {
+      "degrees_of_freedom": 3
+    },
     "bursty_mixture": {
       "burst_probability": 0.1,
       "quiet_standard_deviation": 0.35,
       "burst_standard_deviation": 2.0
     }
   },
-  "hippocampal_cortical_correlations": [-0.75, -0.5, 0.0, 0.5, 0.75],
+  "hippocampal_cortical_correlations": [
+    -0.75,
+    -0.5,
+    0.0,
+    0.5,
+    0.75
+  ],
   "scalar_reference_model": {
     "sensor_noise_variance": 1.0,
     "knn_mi_k": 5,

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "protocol": "HIPP-MANUSCRIPT-CLOSURE-v1",
+  "protocol": "associations/template-recoverability-v1",
   "status": "frozen_before_execution",
   "scope_freeze": {
     "new_inverse_algorithms": false,
@@ -98,9 +98,17 @@
     "operating_point_reference_target": 0.8
   },
   "geometry_associations": {
-    "priority3_extent_fractions": [0.05, 0.1, 0.25, 0.5],
+    "priority3_extent_fractions": [
+      0.05,
+      0.1,
+      0.25,
+      0.5
+    ],
     "priority3_primary_extent": 0.25,
-    "priority10_predictors": ["predicted_coherent_bits", "predicted_wave1_bits"],
+    "priority10_predictors": [
+      "predicted_coherent_bits",
+      "predicted_wave1_bits"
+    ],
     "bootstrap_replicates": 100000,
     "interval": "patient_pair_percentile_95",
     "discard_nonfinite_resamples": true

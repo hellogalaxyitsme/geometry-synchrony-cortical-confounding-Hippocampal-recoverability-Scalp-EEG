@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "protocol": "HIPP-DS004752-PATIENT-BLOCKED-v1",
+  "protocol": "openneuro-ds004752/patient-blocked-v1",
   "dataset_root": "<DATA_ROOT>/ds004752",
   "input_audit": "<DERIVATIVES_ROOT>/ds004752_priority3_status_v1/input_audit_hashed_v1.json",
   "input_audit_sha256": "32bedd84e9af253ec66a078a1c0bf3d56f491736fd9532ffe2784fed2dceb529",
@@ -11,21 +11,51 @@
   "mne_image": "hipp-source/mne-bem:1.10.2-r2",
   "mne_image_id": "sha256:899192533f0601958300ccbfd009e7afc1c15825b035e7552a7008b01f62528a",
   "eligible_subjects": [
-    "sub-01", "sub-02", "sub-03", "sub-04", "sub-05", "sub-06", "sub-07",
-    "sub-08", "sub-09", "sub-10", "sub-11", "sub-12", "sub-14", "sub-15"
+    "sub-01",
+    "sub-02",
+    "sub-03",
+    "sub-04",
+    "sub-05",
+    "sub-06",
+    "sub-07",
+    "sub-08",
+    "sub-09",
+    "sub-10",
+    "sub-11",
+    "sub-12",
+    "sub-14",
+    "sub-15"
   ],
-  "primary_scalp_channels": ["A1", "A2", "C3", "C4", "F3", "F4", "O1", "O2"],
+  "primary_scalp_channels": [
+    "A1",
+    "A2",
+    "C3",
+    "C4",
+    "F3",
+    "F4",
+    "O1",
+    "O2"
+  ],
   "trial_selection": {
     "correct_only": true,
     "artifact_code": 0,
-    "maintenance_window_seconds": [2.0, 5.0],
+    "maintenance_window_seconds": [
+      2.0,
+      5.0
+    ],
     "minimum_trials_per_session_set_size_stratum": 6,
     "lower_label_quantile": 0.3333333333333333,
     "upper_label_quantile": 0.6666666666666666
   },
   "signal": {
-    "theta_band_hz": [4.0, 8.0],
-    "broadband_hz": [1.0, 30.0],
+    "theta_band_hz": [
+      4.0,
+      8.0
+    ],
+    "broadband_hz": [
+      1.0,
+      30.0
+    ],
     "butterworth_order": 4,
     "scalp_reference": "common_average_of_primary_eight",
     "scalp_feature": "per_channel_log_theta_to_broadband_power_ratio",
@@ -35,7 +65,11 @@
   },
   "contiguous_blocks": {
     "count": 3,
-    "names": ["early", "middle", "late"],
+    "names": [
+      "early",
+      "middle",
+      "late"
+    ],
     "assignment": "numpy_array_split_of_all_eligible_trials_in_chronological_order_before_tail_selection",
     "scalp_calibration_block": "early",
     "scalp_calibration": "label_blind_per_channel_median_MAD_with_standard_deviation_fallback",
@@ -43,11 +77,20 @@
   },
   "primary_experiment": {
     "name": "prospective_late_patient_held_out",
-    "training_blocks": ["early", "middle"],
-    "test_blocks": ["late"]
+    "training_blocks": [
+      "early",
+      "middle"
+    ],
+    "test_blocks": [
+      "late"
+    ]
   },
   "secondary_experiments": {
-    "matched_blocks": ["early", "middle", "late"],
+    "matched_blocks": [
+      "early",
+      "middle",
+      "late"
+    ],
     "cross_block_transfer_matrix": true,
     "all_blocks_reference": true
   },
@@ -56,23 +99,24 @@
     "inner_split": "leave_one_training_patient_out_with_same_train_test_block_rule",
     "no_random_epoch_splits": true,
     "classifier": "closed_form_shrinkage_LDA",
-    "shrinkage_grid": [0.0, 0.01, 0.10, 0.50, 1.0],
+    "shrinkage_grid": [
+      0.0,
+      0.01,
+      0.1,
+      0.5,
+      1.0
+    ],
     "baseline": "best_single_channel_selected_in_inner_patient_held_out_transfer",
     "bootstrap_replicates": 10000,
     "circular_shift_replicates": 200,
     "master_seed": 20260830
   },
-  "minimum_pilot_subjects": ["sub-01", "sub-02"],
+  "minimum_pilot_subjects": [
+    "sub-01",
+    "sub-02"
+  ],
   "runtime_network": "none",
   "participants_tsv_may_be_read": false,
   "heldout_ieeg_waveform_may_enter_scalp_model": false,
-  "shared_storage_touched": false,
-  "implementation_sha256": {
-    "empirical/priority3.py": "97f37e3cbcce051ee550a362185da4c55e23564f82964fc10ac41bbdf0fd7d73",
-    "empirical/priority4.py": "adc5c7ee7f323b17efcdae81d2625845b96aa5525774ee1725a25efff9fefb9e",
-    "scripts/build_ds004752_priority4.py": "3ab2418240afa0f69005a6d710086f208c0bf4f87665f3d882be48588cab4f71",
-    "scripts/run_priority4_pipeline.py": "fe66c132668140168f0385151380f476e75d173e7b928338b7109d082aa15b0d",
-    "scripts/run_priority4_tests.py": "05ed3d2cee59ffc2b071ea3118e55677de7367d6ea12444e4cb93490e49e2266",
-    "ds004752_priority4_protocol.md": "40405319dc0c7edbe8327080e45cd4a19bd85a849f14f2705505ac6c23fca6ae"
-  }
+  "shared_storage_touched": false
 }
