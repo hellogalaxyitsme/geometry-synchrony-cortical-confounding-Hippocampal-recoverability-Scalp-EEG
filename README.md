@@ -38,9 +38,9 @@ empirical/                  working-memory, temporal-transfer, mesial-event and 
 simulation/                 source ensembles, restriction models and montage information
 theory/                     identifiability and information-theoretic calculations
 workflows/                  core command-line analysis, aggregation and validation pipelines
-scripts/extended_analyses/  Eq. (2) decomposition and mimic cost, CCEP anatomical
-                            stratification, structured FastICA ablation, depth-balanced
-                            IAS benchmark, and matched-background / multi-energy checks
+scripts/                    standalone figure regeneration (plot_figures.py), subject
+                            geometry export helper (export_subject_geometry.py) and
+                            extended numerical analyses (scripts/extended_analyses/)
 configs/                    versioned study configuration JSONs, 50-subject HCP-YA ID
                             list, and synthetic validation fixture (phase_ensembles_v1.json)
 environment/                recorded direct scientific Python dependencies
@@ -50,9 +50,9 @@ manifests/                  SHA-256 source-file integrity manifest
 ## Requirements
 
 The recorded analysis environment used Python 3.10--3.12, NumPy 2.2.6, SciPy 1.15.3,
-scikit-learn, h5py 3.16.0, nibabel 5.4.2 and MNE-Python 1.10.2 (see `environment/`).
-Structural hippocampal unfolding used HippUnfold v2.0.0. A GPU is not required for the
-numerical analyses.
+scikit-learn, h5py 3.16.0, nibabel 5.4.2, matplotlib and MNE-Python 1.10.2 (see
+`environment/`). Structural hippocampal unfolding used HippUnfold v2.0.0. A GPU is not
+required for the numerical analyses.
 
 ## Quick start
 
@@ -61,7 +61,8 @@ numerical analyses.
    python workflows/check_simulation_smoke.py
    python workflows/check_theorem_stress.py
    ```
-2. To reproduce the numerical study tables from the raw public datasets, obtain the
-   datasets listed in `DATA_ACCESS.md`, replace the `<DATA_ROOT>`, `<DERIVATIVES_ROOT>`
-   and `<WORKSPACE_ROOT>` placeholders inside `configs/*.json` with your local paths,
-   and follow the ordered workflow map in `REPRODUCIBILITY.md`.
+2. To reproduce the numerical study tables and figures (`Fig1`--`Fig6`, `FigS1`--`FigS5`)
+   from the raw public datasets, obtain the datasets listed in `DATA_ACCESS.md`, replace
+   the `<DATA_ROOT>`, `<DERIVATIVES_ROOT>` and `<WORKSPACE_ROOT>` placeholders inside
+   `configs/*.json` with your local paths, and follow the ordered workflow map in
+   `REPRODUCIBILITY.md`.
