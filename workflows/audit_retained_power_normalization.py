@@ -34,8 +34,8 @@ subset two subjects into temporary outputs::
         --limit 2 --output /tmp/retained_power_audit.json \
         --subject-table /tmp/retained_power_audit_subjects.csv
 
-Full 50-subject audit against the frozen AI-lab roots (defaults come from the
-frozen configuration)::
+Full 50-subject audit against local derivative roots (defaults come from the
+configuration file)::
 
     python workflows/audit_retained_power_normalization.py \
         --output docs/agent-work/retained-power-normalization/audit.json \

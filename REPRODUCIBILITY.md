@@ -2,7 +2,7 @@
 
 This guide documents exact command-line invocations (matching each script's `argparse`
 interface), versioned configuration files (`configs/`), prerequisite inputs,
-intermediate-file dependencies and manuscript/supplement table mappings.
+intermediate-file dependencies and manuscript/supplement table and figure mappings.
 
 ## 1. Environment and portable local paths
 
@@ -359,6 +359,35 @@ python workflows/run_distribution_coupling.py \
   --config configs/distribution_coupling_robustness_v1.json \
   --output "$R/distribution_coupling_robustness_v1"
 ```
+
+### Stage 13: Figure regeneration (Figs. 1--6 and Online Resource Figs. S1--S5)
+
+Export the representative subject geometry bundle from your local HCP-YA derivatives
+(subject `100610`; subject anatomical surfaces are not redistributed in the repository),
+then render all main and supplementary figures as vector PDF and 450-DPI PNG:
+
+```bash
+python scripts/export_subject_geometry.py \
+  --subject 100610 \
+  --hippunfold-root "$R/hippunfold_v2" \
+  --bem-root "$R/hcp_bem_v3_1" \
+  --forward-root "$R/hcp_hippunfold_forward_v1_1" \
+  --legacy-root "$R/hcp_forward_population_v3_1_r2" \
+  --output "$R/figures/geometry_100610.npz"
+
+python scripts/plot_figures.py \
+  --derivatives-root "$R" \
+  --montage-config configs/priority8_montage_value_v1.json \
+  --geometry-npz "$R/figures/geometry_100610.npz" \
+  --output-dir "$R/figures" \
+  --dpi 450
+```
+
+- **Figure-to-stage mapping:** `Fig1` and `Fig2` (Stages 1, 12, 13); `Fig3` (Stages 2, 3);
+  `Fig4` (Stages 4, 7); `Fig5` (Stages 5, 6, 10); `Fig6` (Stages 9, 10); `FigS1` (Stage 2);
+  `FigS2`--`FigS4` (Stage 12); `FigS5` (Stages 8, 9, 10).
+- Omitting `--geometry-npz` regenerates all nine quantitative figures (`Fig3`--`Fig6`,
+  `FigS1`--`FigS5`) directly from Stages 2--12 outputs and skips `Fig1`--`Fig2`.
 
 ## 5. Data-use boundaries and determinism
 
