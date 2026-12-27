@@ -60,6 +60,7 @@ from empirical.injection_benchmark import (  # noqa: E402
 from workflows.run_injection_benchmark_pairs import inverse_score, sparse_score  # noqa: E402
 from scripts.extended_analyses.ias_depth_balanced_benchmark import (  # noqa: E402
     _bootstrap_mean_ci,
+    _fast_patient_equal_thresholds,
     _select_blind_ica_ratio,
     ias_gamma_depth_balanced,
 )
@@ -357,6 +358,8 @@ def main() -> int:
     parser.add_argument("--cortical-forward-root", type=Path, default=deriv / "hcp_forward_population_v3_1_r2")
     parser.add_argument("--ica-cache-dir", type=Path, default=deriv / "extended_analyses_outputs/fastica_ablation/session_ica_cache")
     parser.add_argument("--ccep-anatomy-csv", type=Path, default=deriv / "extended_analyses_outputs/ccep_stratification/ccep_323_sessions_anatomy.csv")
+    parser.add_argument("--p7b-consensus", type=Path, default=None, help="Optional authoritative priority7b consensus CSV for reconciled tissue specificity contrasts")
+    parser.add_argument("--ias-consensus", type=Path, default=None, help="Optional authoritative IAS/FastICA consensus CSV for reconciled tissue specificity contrasts")
     parser.add_argument("--workers", type=int, default=24)
     parser.add_argument("--out-dir", type=Path, required=True)
     args = parser.parse_args()
@@ -488,32 +491,47 @@ def main() -> int:
                     }
                 )
 
-    # Also compute leave-one-patient-out specificity at 0.80 target on cross_class 1.0x for
-    # all_323, gr_gr_115, gr_gr_extra_mesial_112, gr_gr_extra_mesial_no_amygdala_111 and
-    # paired patient-level specificity differences across the 33 patients with gray-gray sessions.
+    # Leave-one-patient-out specificity at 0.80 target on cross_class 1.0x using the same
+    # patient-equal threshold calibration as Table 3 and Table S10. When authoritative consensus
+    # CSVs are provided, use them directly so Tables S10 and S12 reconcile identically.
+    spec_source: dict[str, dict[str, list[tuple[str, float, float]]]] = {m: defaultdict(list) for m in METHODS}
+    if args.p7b_consensus is not None and args.ias_consensus is not None:
+        for csv_path in (args.p7b_consensus, args.ias_consensus):
+            with csv_path.open("r", encoding="utf-8", newline="") as f:
+                for row in csv.DictReader(f):
+                    if row.get("endpoint") != "integrated_pca3":
+                        continue
+                    meth = row.get("method", "")
+                    if meth in spec_source:
+                        spec_source[meth][str(row["patient"])].append(
+                            (str(row["stem"]), float(row["injection_delta_median"]), float(row["response_delta_median"]))
+                        )
+    else:
+        for (pat, stem, meth), vec in consensus.items():
+            if meth in spec_source:
+                spec_source[meth][pat].append((stem, float(vec[2]), float(vec[0])))
+
     tissue_spec_rows: list[dict[str, object]] = []
     for m in METHODS:
-        by_pat_all: dict[str, list[tuple[str, float, float]]] = defaultdict(list)
-        for (pat, stem, meth), vec in consensus.items():
-            if meth == m:
-                by_pat_all[pat].append((stem, float(vec[2]), float(vec[0])))
+        by_pat_all = spec_source[m]
         all_pats = sorted(by_pat_all)
         pat_spec: dict[str, dict[str, float]] = {k: {} for k in ("all_323", "gr_gr_115", "gr_gr_112", "gr_gr_111")}
+        pat_auc_111: dict[str, float] = {}
         for held in all_pats:
-            # LOPO pooled threshold attaining >= 0.80 patient-equal training sensitivity
-            train_pos = [np.asarray([x[1] for x in by_pat_all[p]], dtype=np.float64) for p in all_pats if p != held]
-            cand = np.sort(np.unique(np.concatenate(train_pos)))
-            best_thr = float(cand[0])
-            for thr in cand:
-                sens = float(np.mean([float(np.mean(tp >= thr)) for tp in train_pos]))
-                if sens >= 0.80 - 1e-12:
-                    best_thr = float(thr)
+            tr_scores = np.asarray([x[1] for p in all_pats if p != held for x in by_pat_all[p]], dtype=np.float64)
+            tr_pats = np.asarray([p for p in all_pats if p != held for _ in by_pat_all[p]], dtype=str)
+            best_thr = float(_fast_patient_equal_thresholds(tr_scores, tr_pats, [0.80])[0])
             held_items = by_pat_all[held]
-            pat_spec["all_323"][held] = float(np.mean([x[2] < best_thr for x in held_items]))
+            pat_spec["all_323"][held] = float(1.0 - np.mean([x[2] > best_thr for x in held_items]))
             for sname, sset in (("gr_gr_115", gr_gr_115), ("gr_gr_112", gr_gr_112), ("gr_gr_111", gr_gr_111)):
                 sub_items = [x for x in held_items if x[0] in sset]
                 if sub_items:
-                    pat_spec[sname][held] = float(np.mean([x[2] < best_thr for x in sub_items]))
+                    pat_spec[sname][held] = float(1.0 - np.mean([x[2] > best_thr for x in sub_items]))
+                    if sname == "gr_gr_111":
+                        iv = np.asarray([x[1] for x in sub_items], dtype=np.float64)
+                        rv = np.asarray([x[2] for x in sub_items], dtype=np.float64)
+                        y = np.concatenate((np.ones(len(iv), dtype=np.int64), np.zeros(len(rv), dtype=np.int64)))
+                        pat_auc_111[held] = float(roc_auc(y, np.concatenate((iv, rv))))
 
         for sname in ("gr_gr_115", "gr_gr_112", "gr_gr_111"):
             common_pats = sorted(pat_spec[sname])
@@ -522,6 +540,8 @@ def main() -> int:
             diff = sub_vals - all_vals
             lo_s, hi_s = _bootstrap_mean_ci(sub_vals, 10000, 20261296)
             lo_d, hi_d = _bootstrap_mean_ci(diff, 10000, 20261297)
+            auc_val = float(np.mean([pat_auc_111[p] for p in common_pats])) if sname == "gr_gr_111" else float("nan")
+            lo_a, hi_a = _bootstrap_mean_ci(np.asarray([pat_auc_111[p] for p in common_pats]), 10000, 20261295) if sname == "gr_gr_111" else (float("nan"), float("nan"))
             tissue_spec_rows.append(
                 {
                     "method": m,
@@ -534,6 +554,9 @@ def main() -> int:
                     "paired_spec_diff_subset_minus_all": float(np.mean(diff)),
                     "paired_diff_ci95_low": lo_d,
                     "paired_diff_ci95_high": hi_d,
+                    "cross_auc_n111": auc_val,
+                    "cross_auc_n111_ci95_low": lo_a,
+                    "cross_auc_n111_ci95_high": hi_a,
                 }
             )
 

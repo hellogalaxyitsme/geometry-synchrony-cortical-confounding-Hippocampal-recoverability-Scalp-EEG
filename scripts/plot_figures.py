@@ -45,16 +45,16 @@ def configure_style() -> None:
     mpl.rcParams.update(
         {
             "font.family": "DejaVu Sans",
-            "font.size": 8.2,
-            "axes.titlesize": 8.8,
-            "axes.labelsize": 8.2,
-            "xtick.labelsize": 7.6,
-            "ytick.labelsize": 7.6,
-            "legend.fontsize": 7.3,
+            "font.size": 8.8,
+            "axes.titlesize": 9.4,
+            "axes.labelsize": 8.8,
+            "xtick.labelsize": 8.2,
+            "ytick.labelsize": 8.2,
+            "legend.fontsize": 7.8,
             "axes.spines.top": False,
             "axes.spines.right": False,
-            "axes.linewidth": 0.7,
-            "lines.linewidth": 1.5,
+            "axes.linewidth": 0.75,
+            "lines.linewidth": 1.55,
             "pdf.fonttype": 42,
             "ps.fonttype": 42,
             "savefig.pad_inches": 0.04,
@@ -96,12 +96,12 @@ def auc_binary(y: np.ndarray, score: np.ndarray) -> float:
 def build_fig1_framework(geometry_npz: Path, out_dir: Path, dpi: int) -> None:
     geom = np.load(geometry_npz, allow_pickle=False)
     fig = plt.figure(figsize=(FULL_W, 4.05), constrained_layout=True)
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.35, 1.0, 1.15])
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.28, 1.12, 1.10])
 
     ax3 = fig.add_subplot(gs[0, 0])
     cmap = mpl.colormaps["viridis"]
     used_laminar_dirs = True
-    for hemi, xshift in [("L", -18.5), ("R", 18.5)]:
+    for hemi, xshift in [("L", -25.0), ("R", 25.0)]:
         v = np.asarray(geom[f"mesh_{hemi}_verts"], float)
         f = np.asarray(geom[f"mesh_{hemi}_faces"], int)
         ap = np.asarray(geom[f"mesh_{hemi}_ap"], float)
@@ -136,18 +136,18 @@ def build_fig1_framework(geometry_npz: Path, out_dir: Path, dpi: int) -> None:
             n2[:, 1],
             angles="xy",
             scale_units="xy",
-            scale=0.11,
+            scale=0.082,
             color="#222222",
-            width=0.0040,
-            alpha=0.82,
+            width=0.0052,
+            alpha=0.86,
         )
         ax3.text(
             xshift,
-            float(np.max(proj[:, 1])) + 2.2,
+            float(np.max(proj[:, 1])) + 2.4,
             "Left" if hemi == "L" else "Right",
             ha="center",
             va="bottom",
-            fontsize=7.6,
+            fontsize=8.4,
             fontweight="bold",
             color="#222222",
         )
@@ -165,7 +165,7 @@ def build_fig1_framework(geometry_npz: Path, out_dir: Path, dpi: int) -> None:
         0.01,
         f"Reconstructed HCP-100610 CA/subiculum\ncolor: anterior\u2013posterior coordinate\n{arrow_desc}",
         transform=ax3.transAxes,
-        fontsize=7.2,
+        fontsize=7.6,
     )
 
     ax = fig.add_subplot(gs[0, 1])
@@ -179,17 +179,17 @@ def build_fig1_framework(geometry_npz: Path, out_dir: Path, dpi: int) -> None:
     for y, (title, body, color) in zip([0.80, 0.51, 0.22], boxes):
         ax.add_patch(
             mpl.patches.FancyBboxPatch(
-                (0.04, y - 0.11),
-                0.91,
-                0.21,
-                boxstyle="round,pad=0.018",
+                (0.025, y - 0.115),
+                0.95,
+                0.225,
+                boxstyle="round,pad=0.016",
                 facecolor="white",
                 edgecolor=color,
                 linewidth=1.4,
             )
         )
-        ax.text(0.09, y + 0.035, title, color=color, fontweight="bold", va="center")
-        ax.text(0.09, y - 0.04, body, va="center", fontsize=7.2)
+        ax.text(0.065, y + 0.042, title, color=color, fontweight="bold", va="center", fontsize=8.5)
+        ax.text(0.065, y - 0.038, body, va="center", fontsize=7.2)
     for y1, y2 in [(0.69, 0.62), (0.40, 0.33)]:
         ax.annotate(
             "",
@@ -650,7 +650,8 @@ def build_fig4_confounding(root: Path, out_dir: Path, dpi: int) -> None:
             "priority6_full_population_summary_v1_1.csv",
         )
     )
-    fig, axs = plt.subplots(1, 3, figsize=(FULL_W, 3.35), constrained_layout=True)
+    fig, axs = plt.subplots(1, 3, figsize=(FULL_W, 3.45), constrained_layout=True)
+    fig.get_layout_engine().set(w_pad=0.08, wspace=0.10)
 
     restrictions = ["unrestricted", "covariance", "smooth", "support", "sparse_k4", "spatiotemporal"]
     labels = ["Unrestricted", "Covariance", "Smooth", "Support", "Sparse (k=4)", "Spatiotemp."]
@@ -696,7 +697,7 @@ def build_fig4_confounding(root: Path, out_dir: Path, dpi: int) -> None:
     ax.text(
         5, y_vals[5] + 0.018, "ST", ha="center", va="bottom", fontsize=7.0, color=COLORS["purple"], fontweight="bold"
     )
-    panel_title(ax, "b", "Synthetic false attribution")
+    panel_title(ax, "b", "Synthetic false attr.")
 
     ax = axs[2]
     q = (
@@ -718,7 +719,7 @@ def build_fig4_confounding(root: Path, out_dir: Path, dpi: int) -> None:
     ax.text(5, 0.8, "N/A", ha="center", va="bottom", fontsize=7.0, color="#555555", fontstyle="italic")
     ax.set_xticks(x6, lab, rotation=48, ha="right")
     ax.set_xlim(-0.6, 5.6)
-    ax.set_ylabel("Response \u2212 baseline\n(percentage points)", fontsize=7.5, color=COLORS["blue"])
+    ax.set_ylabel("Response \u2212 baseline\n(percentage points)", fontsize=8.2, color=COLORS["blue"])
     ax.tick_params(axis="y", colors=COLORS["blue"])
     ax.axhline(0, color="#888888", lw=0.8)
     ax2 = ax.twinx()
@@ -732,7 +733,7 @@ def build_fig4_confounding(root: Path, out_dir: Path, dpi: int) -> None:
     )
     ax2.set_ylim(-3, 106)
     ax2.set_ylabel(
-        "Control-positive fraction at\n0.10 threshold (%)", fontsize=7.5, color=COLORS["red"]
+        "Control-positive fraction at\n0.10 threshold (%)", fontsize=8.2, color=COLORS["red"]
     )
     ax2.tick_params(axis="y", colors=COLORS["red"])
     ax2.spines["right"].set_visible(True)
@@ -834,18 +835,18 @@ def build_fig5_empirical(root: Path, out_dir: Path, dpi: int) -> None:
     patient_df = network.groupby("patient", as_index=True)[
         ["matched_filter_auc", "best_channel_auc", "fastica_bss_auc"]
     ].mean()
-    for (key, lab, color, marker, ls), xoff in zip(
+    for (key, lab, color, marker, ls, lw), xoff in zip(
         [
-            ("matched_filter_auc", "Matched filter", COLORS["green"], "o", ":"),
-            ("best_channel_auc", "Best scalp ch.", COLORS["grey"], "s", "--"),
-            ("fastica_bss_auc", "FastICA", COLORS["blue"], "^", "-."),
+            ("matched_filter_auc", "Matched filter", COLORS["green"], "o", "-", 1.6),
+            ("best_channel_auc", "Best scalp ch.", COLORS["grey"], "s", "--", 1.4),
+            ("fastica_bss_auc", "FastICA", COLORS["blue"], "^", "-.", 1.4),
         ],
         [-0.14, 0.0, 0.14],
     ):
         pvals = patient_df[key].to_numpy(float)
         xs = np.arange(len(patient_df)) + xoff
-        ax.plot(xs, pvals, marker=marker, ls="none", ms=4.5, color=color, markeredgecolor="white", markeredgewidth=0.4, label=lab)
-        ax.hlines(float(np.mean(pvals)), -0.4, len(patient_df) - 0.6, color=color, lw=1.2, ls=ls)
+        ax.plot(xs, pvals, marker=marker, ls="none", ms=4.6, color=color, markeredgecolor="white", markeredgewidth=0.4, label=lab)
+        ax.hlines(float(np.mean(pvals)), -0.4, len(patient_df) - 0.6, color=color, lw=lw, ls=ls)
     ax.axhline(0.5, color="#888888", ls=":", lw=1.0)
     ax.set_xticks(np.arange(len(patient_df)), [f"P{i+1}" for i in range(len(patient_df))])
     ax.set_xlim(-0.6, len(patient_df) - 0.4)
@@ -979,9 +980,9 @@ def build_fig6_benchmark(root: Path, out_dir: Path, dpi: int) -> None:
             zorder=4,
         )
         short_lab = lab.replace("FastICA base. K=7 (blind)", "FastICA base. K=7").replace("FastICA (inj.-informed)", "FastICA (inj.-inf. ref.)")
-        b_labels.append(f"{short_lab} ({sens_v:.2f})")
+        b_labels.append(f"{short_lab} ({sens_v:.3f})")
     ax.axhline(0.5, color="#888888", ls="--", lw=0.8)
-    ax.set_yticks(y_b, b_labels, fontsize=6.9)
+    ax.set_yticks(y_b, b_labels, fontsize=7.6)
     ax.set_xlim(0.0, 1.03)
     ax.set_xlabel("Stimulation-control specificity (95% CI)")
     panel_title(ax, "b", "Specificity at 0.80 target")
@@ -1066,16 +1067,16 @@ def build_fig6_benchmark(root: Path, out_dir: Path, dpi: int) -> None:
         )
         ylabels.append(text_lab)
     ax.axvline(0, color="#888888", ls=":", lw=1.0)
-    ax.set_yticks(y_pos, ylabels, fontsize=7.0)
+    ax.set_yticks(y_pos, ylabels, fontsize=7.6)
     ax.set_ylim(-1.35, 5.55)
     ax.set_xlabel("Mean paired advantage (95% CI)")
     ax.legend(
         handles=[
-            Line2D([0], [0], marker="s", ls="none", mfc=COLORS["blue"], mec=COLORS["blue"], ms=4.5, label="Survived Holm"),
-            Line2D([0], [0], marker="o", ls="none", mfc="white", mec="#777777", ms=4.5, label="Did not survive"),
+            Line2D([0], [0], marker="s", ls="none", mfc=COLORS["blue"], mec=COLORS["blue"], ms=4.5, label="Holm-adj. $p < 0.05$"),
+            Line2D([0], [0], marker="o", ls="none", mfc="white", mec="#777777", ms=4.5, label="Holm-adj. $p \\geq 0.05$"),
         ],
         frameon=False,
-        fontsize=7.0,
+        fontsize=7.5,
         loc="lower center",
         ncol=2,
         columnspacing=0.8,

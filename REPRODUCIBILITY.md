@@ -47,10 +47,21 @@ derivative inputs under `$HIPP_DERIVATIVES_ROOT` (`D="$HIPP_DATA_ROOT"`,
 
 1. **HCP-YA structural, BEM and cortical forward bundle** (`$R/hcp_bem_v3_1`,
    `$R/hcp_forward_population_v3_1_r2`, `$R/hippunfold_v2`): for the 50 subjects listed
-   in `configs/hcp_ya_50_subjects.txt`, run FreeSurfer, HippUnfold v2.0.0
-   (`--modality T1w`) and MNE-Python 1.10.2 three-shell BEM forward generation (ico-4,
-   conductivities `0.3, 0.006, 0.3` S/m) via `anatomical/hcp_forward.py` using
-   `configs/hcp_population_forward_v3_1_r2.json`.
+   in `configs/hcp_ya_50_subjects.txt`, run FreeSurfer (`recon-all` / HCP structural
+   surfaces) and HippUnfold v2.0.0 (`--modality T1w`). For each subject `<sub >`, build
+   the three-shell ico-4 watershed BEM surfaces and BEM solution in MNE-Python 1.10.2
+   (`mne.bem.make_watershed_bem`, `mne.make_bem_model(ico=4, conductivity=(0.3, 0.006, 0.3))`,
+   `mne.make_bem_solution`) placed under `$R/hcp_bem_v3_1/<sub >/bem/` with filenames:
+   - `brain.surf` (watershed brain surface carrying the scanner-RAS to BEM-surface-RAS header),
+   - `<sub >-ico4-bem.fif` (three-shell BEM surfaces),
+   - `<sub >-ico4-bem-sol.fif` (precomputed BEM solution).
+   Then generate each subject's initial cortical forward bundle via
+   `anatomical.hcp_forward.build_hcp_forward_smoke` using `configs/hcp_population_forward_v3_1_r2.json`:
+   ```bash
+   for sub in $(cat configs/hcp_ya_50_subjects.txt); do
+     python -c "from pathlib import Path; import json; from anatomical.hcp_forward import build_hcp_forward_smoke; cfg=json.loads(Path('configs/hcp_population_forward_v3_1_r2.json').read_text()); build_hcp_forward_smoke(subject='$sub', hcp_root=Path('$D/hcp_ya'), bem_root=Path('$R/hcp_bem_v3_1'), output_root=Path('$R/hcp_forward_population_v3_1_r2'), config=cfg)"
+   done
+   ```
 2. **OpenNeuro `ds004752` input audit JSON**
    (`$R/ds004752_priority3_status_v1/input_audit_hashed_v1.json`):
    ```bash
@@ -342,7 +353,7 @@ python scripts/extended_analyses/ias_depth_balanced_benchmark.py \
   --workers 16
 ```
 
-### Stage 11: Matched-background, rank/energy-matched cortical injection & pattern-overlap sensitivity (Sec. 3.5; Table S11)
+### Stage 11: Matched-background, rank/energy-matched cortical injection & pattern-overlap sensitivity (Sec. 3.5; Tables S11--S12)
 ```bash
 python scripts/extended_analyses/matched_background_energy_sensitivity.py \
   --config configs/priority7b_cortical_method_control_v2.json \
@@ -356,9 +367,12 @@ python scripts/extended_analyses/cortical_injection_and_overlap_control.py \
   --cortical-forward-root "$R/hcp_forward_population_v3_1_r2" \
   --ica-cache-dir "$R/extended_analyses_outputs/fastica_ablation/session_ica_cache" \
   --ccep-anatomy-csv "$R/extended_analyses_outputs/ccep_stratification/ccep_323_sessions_anatomy.csv" \
+  --p7b-consensus "$R/priority7b_cortical_method_control_v2/summary/template_consensus_session_scores.csv" \
+  --ias-consensus "$R/extended_analyses_outputs/ias_benchmark/r1e_bonus_consensus_scores.csv" \
   --out-dir "$R/extended_analyses_outputs/cortical_injection_control" \
   --workers 24
 ```
+Anonymized aggregate outputs for direct inspection are included in `results/cortical_injection_and_overlap_summary.csv`, `results/tissue_paired_specificity_contrasts.csv`, and `results/paired_contrasts_all_44.csv`.
 
 ### Stage 12: Montage, head-model and coupling robustness (Sec. 3.6; Tables S8--S9)
 ```bash
