@@ -280,9 +280,8 @@ def run_ias_ds004752(workers: int, p7_root: Path) -> dict[str, Any]:
     helm_epochs = np.einsum("rs,est->ert", ref_helmert, epochs, optimize=True)
     ev_covs = event_covariances(helm_epochs)
 
-    # Precompute IAS template-median scores for each (outer_heldout, eta) using ONLY outer training noise covariance
-    # Wait: even cleaner — for each outer fold p, noise_cov is label-blind outer training theta covariance
-    # (blocks 0, 1 of patients = p), and we select eta in {0.001, 0.01, 0.1} + sign on outer training inner LOPO
+    # For each outer fold p, estimate label-blind theta covariance across early/middle blocks of training patients (q != p),
+    # then select eta in {0.001, 0.01, 0.1} and score sign on outer training patients.
     eta_grid = [0.001, 0.01, 0.1]
     cohort = sorted(np.unique(patients).tolist())
     patient_aucs: list[dict[str, object]] = []
@@ -550,6 +549,7 @@ def main() -> int:
     parser.add_argument("--p7-root", type=Path, default=deriv / "priority7_method_benchmark_v1/full")
     parser.add_argument("--ica-cache-dir", type=Path, default=deriv / "extended_analyses_outputs/fastica_ablation/session_ica_cache")
     parser.add_argument("--fastica-consensus-csv", type=Path, default=deriv / "extended_analyses_outputs/fastica_ablation/fastica_ablation_consensus_scores.csv")
+    parser.add_argument("--frozen-consensus", type=Path, default=deriv / "priority7b_cortical_method_control_v2/summary/template_consensus_session_scores.csv")
     parser.add_argument("--ccep-anatomy-csv", type=Path, default=deriv / "extended_analyses_outputs/ccep_stratification/ccep_323_sessions_anatomy.csv")
     parser.add_argument("--p6-session-csv", type=Path, default=deriv / "priority6_ccepcoreg_v1_1/full/summary/session_consensus.csv")
     parser.add_argument("--output", type=Path, required=True)
@@ -605,7 +605,7 @@ def main() -> int:
     _write_csv(args.output / "ias_extended_consensus_scores.csv", extended_consensus)
 
     combined: list[dict[str, object]] = list(extended_consensus)
-    with (PROJECT_ROOT / "results/priority7b_v2_template_consensus_session_scores.csv").open("r", encoding="utf-8", newline="") as f:
+    with args.frozen_consensus.open("r", encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
             combined.append({
                 "patient": row["patient"],
@@ -682,16 +682,19 @@ def main() -> int:
 
     _write_csv(args.output / "ias_extended_tradeoff_curves.csv", tradeoff_curves)
 
-    # Part 3: Strictly extra-mesial-temporal subsets
+    # Part 3: Extra-mesial-temporal subsets (cortical parcel + hippocampus exclusion, and sensitivity excluding amygdala voxels)
     anat_csv = args.ccep_anatomy_csv
     with anat_csv.open("r", encoding="utf-8", newline="") as f:
         anat_rows = list(csv.DictReader(f))
     mesial_stems = {r["stem"] for r in anat_rows if r["nearest_gm_lobe"] == "Mesial temporal" or int(r["voxel_fs_code"]) in (17, 53)}
+    mesial_stems_incl_amygdala = {r["stem"] for r in anat_rows if r["nearest_gm_lobe"] == "Mesial temporal" or int(r["voxel_fs_code"]) in (17, 53, 18, 54)}
     subsets = {
         "all_323": {r["stem"] for r in anat_rows},
         "extra_mesial_319": {r["stem"] for r in anat_rows if r["stem"] not in mesial_stems},
+        "extra_mesial_no_amygdala_318": {r["stem"] for r in anat_rows if r["stem"] not in mesial_stems_incl_amygdala},
         "gr_gr_115": {r["stem"] for r in anat_rows if r["tissue_class"] == "gr_gr"},
         "gr_gr_extra_mesial_112": {r["stem"] for r in anat_rows if r["tissue_class"] == "gr_gr" and r["stem"] not in mesial_stems},
+        "gr_gr_extra_mesial_no_amygdala_111": {r["stem"] for r in anat_rows if r["tissue_class"] == "gr_gr" and r["stem"] not in mesial_stems_incl_amygdala},
         "non_temporal_253": {r["stem"] for r in anat_rows if r["nearest_gm_lobe"] not in ("Temporal", "Mesial temporal")},
     }
     subset_rows: list[dict[str, object]] = []

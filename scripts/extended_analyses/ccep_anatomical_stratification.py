@@ -146,13 +146,8 @@ def _build_mni152_consensus_atlas(hcp_root: Path, subjects: list[str]) -> tuple[
     hipp_xyz_mm = nib.affines.apply_affine(affine, hipp_ijk)
     hipp_tree = cKDTree(hipp_xyz_mm)
 
-    # Also build cortical gray-matter majority mask from first subject + verify via 50-subject mode at contacts
-    # Actually let's build a cortical parcel lookup from all 50 subjects on a 50-subject cortical majority map:
-    # We'll return affine, hipp_tree, and do exact 50-subject voting at each contact + nearest cortical GM parcel
-    # Build cortical GM voxel positions from >=25% consensus cortical ribbon across 50 subjects:
+    # Build consensus cortical gray-matter mask across all 50 HCP subjects in MNI152 space
     gm_count = np.zeros(shape, dtype=np.int16)
-    # Store 10 evenly spaced subjects' full volumes? No, even better: store ALL 50 subjects' volumes?
-    # Wait: 260*311*260 = 21,023,600 voxels. 50 * 21M * 2 bytes = 2.1 GB Easily fits in 125 GB RAM
     all_vols = np.empty((len(subjects), *shape), dtype=np.int16)
     for idx, sub in enumerate(subjects):
         vol = np.asarray(nib.load(str(hcp_root / sub / "MNINonLinear/aparc+aseg.nii.gz")).dataobj, dtype=np.int16)

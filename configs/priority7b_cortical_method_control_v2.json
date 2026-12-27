@@ -1,8 +1,6 @@
 {
   "schema_version": 2,
   "protocol": "benchmark/cortical-method-control-v2",
-  "supersedes": "HIPP-PRIORITY7B-CORTICAL-METHOD-CONTROL-v1",
-  "v1_rejection_reason": "total event energy ratio was misused as added signal energy; headline report omitted six methods",
   "priority6_root": "<DERIVATIVES_ROOT>/priority6_ccepcoreg_v1_1/full",
   "hippunfold_forward_root": "<DERIVATIVES_ROOT>/hcp_hippunfold_forward_v1_1",
   "calibration_report": "<DERIVATIVES_ROOT>/empirical_calibration_continuous_fp_v1_1/full/report.json",

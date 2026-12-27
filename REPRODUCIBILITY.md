@@ -41,8 +41,9 @@ python workflows/check_calibration.py --output tmp/check_calibration.json
 
 ## 3. Prerequisite upstream derivatives
 
-Before executing Stages 1--13 on the original datasets, prepare four upstream derivative
-inputs under `$HIPP_DERIVATIVES_ROOT`:
+Before executing Stages 1--13 on the original datasets, prepare the four upstream
+derivative inputs under `$HIPP_DERIVATIVES_ROOT` (`D="$HIPP_DATA_ROOT"`,
+`R="$HIPP_DERIVATIVES_ROOT"`):
 
 1. **HCP-YA structural, BEM and cortical forward bundle** (`$R/hcp_bem_v3_1`,
    `$R/hcp_forward_population_v3_1_r2`, `$R/hippunfold_v2`): for the 50 subjects listed
@@ -51,29 +52,38 @@ inputs under `$HIPP_DERIVATIVES_ROOT`:
    conductivities `0.3, 0.006, 0.3` S/m) via `anatomical/hcp_forward.py` using
    `configs/hcp_population_forward_v3_1_r2.json`.
 2. **OpenNeuro `ds004752` input audit JSON**
-   (`$R/ds004752_priority3_status_v1/input_audit_hashed_v1.json`): JSON manifest listing
-   the 14 eligible subjects (`sub-01`--`sub-12`, `sub-14`, `sub-15`), verified EDF/TSV
-   file paths, channel inventories and SHA-256 digests computed with
-   `empirical/working_memory.py` (`sha256`, `read_tsv`) against `$D/ds004752` prior to
-   epoch extraction (`workflows/build_working_memory_epochs.py` validates every digest).
+   (`$R/ds004752_priority3_status_v1/input_audit_hashed_v1.json`):
+   ```bash
+   python workflows/build_ds004752_input_audit.py \
+     --dataset "$D/ds004752" \
+     --hash-edf \
+     --output "$R/ds004752_priority3_status_v1/input_audit_hashed_v1.json"
+   ```
 3. **Intracerebral stimulation (`ccepcoreg`) input audit and covariance cache**
    (`$R/ccepcoreg_priority6_status_v1/input_audit_v3.json` and
-   `$R/priority6_ccepcoreg_v1_1/cache`):
-   - `input_audit_v3.json` records the 36 validated patients and 323 stimulation sessions
-     with BrainVision/EDF paths, electrode coordinates and SHA-256 digests under
-     `$D/ccepcoreg`.
-   - The covariance cache stores per-session robustly scaled, average-referenced Helmert
-     covariance factors (`n1_peak`, `n2_peak`, `integrated_pca3`, excluding 0--10 ms
-     post-pulse artifact; $\ge 120$ of 185 good channels) and `cache_report.json` built
-     using `empirical/stimulation_control.py` (`robust_channel_scales`,
-     `average_reference`, `pca_targets`, `peak_topography`) under
-     `configs/priority6_ccepcoreg_v1_1.json`.
+   `$R/priority6_ccepcoreg_v1_1/full/cache`):
+   ```bash
+   python workflows/build_ccep_input_audit.py \
+     --dataset "$D/ccepcoreg" \
+     --full-hashes \
+     --output "$R/ccepcoreg_priority6_status_v1/input_audit_v3.json"
+
+   python workflows/build_stimulation_covariance_cache.py \
+     --config configs/priority6_ccepcoreg_v1_1.json \
+     --audit "$R/ccepcoreg_priority6_status_v1/input_audit_v3.json" \
+     --dataset "$D/ccepcoreg" \
+     --output "$R/priority6_ccepcoreg_v1_1/full/cache"
+   ```
 4. **New York Head cortical-only FEM context report**
-   (`$R/nyhead_cortical_resolution_benchmark.json`): generated from the public New York
-   Head MATLAB archive (`sa_nyhead.mat`; see `DATA_ACCESS.md`) via
-   `anatomical/nyhead_adapter.py` (`build_nyhead_cortical_benchmark`) and verified by
-   `python workflows/check_nyhead_adapter.py`. Required as `--fem-report` in Stage 12 to
-   record the cortical-only FEM context alongside the 8-anatomy BEM/sphere perturbations.
+   (`$R/nyhead_cortical_resolution_benchmark.json`): obtain `sa_nyhead.mat` (see
+   `DATA_ACCESS.md`), verify the adapter (`python workflows/check_nyhead_adapter.py`) and
+   generate the benchmark report:
+   ```bash
+   python workflows/run_nyhead_cortical_benchmark.py \
+     "$D/nyhead/sa_nyhead.mat" \
+     "$R/nyhead_10k_artifact.npz" \
+     --output "$R/nyhead_cortical_resolution_benchmark.json"
+   ```
 
 ## 4. Ordered execution commands and intermediate-file chain
 
@@ -214,31 +224,31 @@ python workflows/run_method_benchmark.py \
 python workflows/build_mesial_event_dataset.py \
   --config configs/priority10_external_validation_v1.json \
   --dataset-root "$D/mesial_eeg_seeg" \
-  --output "$R/priority10_external_validation_v1/epochs"
+  --output "$R/priority10_external_validation_v1/full/epochs"
 
 mapfile -t S < "$SUBS"
 
 python workflows/build_mesial_event_predictions.py \
   --config configs/priority10_external_validation_v1.json \
-  --epoch-root "$R/priority10_external_validation_v1/epochs" \
+  --epoch-root "$R/priority10_external_validation_v1/full/epochs" \
   --hippocampal-root "$R/hcp_hippunfold_forward_v1_1" \
   --cortical-root "$R/hcp_forward_population_v3_1_r2" \
   --subjects "${S[@]}" \
-  --output "$R/priority10_external_validation_v1/predictions"
+  --output "$R/priority10_external_validation_v1/full/predictions"
 
 python workflows/run_mesial_event_analysis.py \
   --config configs/priority10_external_validation_v1.json \
-  --epoch-root "$R/priority10_external_validation_v1/epochs" \
-  --prediction-root "$R/priority10_external_validation_v1/predictions" \
-  --output "$R/priority10_external_validation_v1/results"
+  --epoch-root "$R/priority10_external_validation_v1/full/epochs" \
+  --prediction-root "$R/priority10_external_validation_v1/full/predictions" \
+  --output "$R/priority10_external_validation_v1/full/results"
 
 python workflows/run_empirical_calibration.py \
   --config configs/empirical_calibration_continuous_fp_v1.json \
-  --p10-epoch-root "$R/priority10_external_validation_v1/epochs" \
+  --p10-epoch-root "$R/priority10_external_validation_v1/full/epochs" \
   --p4-root "$R/ds004752_priority4_v1/full" \
   --dataset-root "$D/ds004752" \
   --input-audit "$R/ds004752_priority3_status_v1/input_audit_hashed_v1.json" \
-  --output "$R/empirical_calibration_continuous_fp_v1"
+  --output "$R/empirical_calibration_continuous_fp_v1_1/full"
 
 python workflows/run_association_statistics.py \
   --config configs/manuscript_closure_v1.json \
@@ -254,12 +264,12 @@ for sub in $(cat "$SUBS"); do
     --hippunfold-root "$R/hcp_hippunfold_forward_v1_1" \
     --cortical-root "$R/hcp_forward_population_v3_1_r2" \
     --cortical_restriction-root "$R/priority5_cortical_restriction_v1_2" \
-    --output "$R/priority6_ccepcoreg_v1_1/bundles/$sub"
+    --output "$R/priority6_ccepcoreg_v1_1/full/bundles/$sub"
 
   python workflows/run_stimulation_template.py \
     --config configs/priority6_ccepcoreg_v1_1.json \
-    --cache-root "$R/priority6_ccepcoreg_v1_1/cache" \
-    --bundle-root "$R/priority6_ccepcoreg_v1_1/bundles/$sub" \
+    --cache-root "$R/priority6_ccepcoreg_v1_1/full/cache" \
+    --bundle-root "$R/priority6_ccepcoreg_v1_1/full/bundles/$sub" \
     --output "$R/priority6_ccepcoreg_v1_1/full/results/$sub"
 done
 
@@ -278,20 +288,20 @@ for i in "${!S[@]}"; do
   src="${S[$(((i + 17) % ${#S[@]}))]}"
   python workflows/run_injection_benchmark_pairs.py \
     --config configs/priority7b_cortical_method_control_v2.json \
-    --detector-bundle "$R/priority6_ccepcoreg_v1_1/bundles/$det/bundle.npz" \
-    --source-bundle "$R/priority6_ccepcoreg_v1_1/bundles/$src/bundle.npz" \
+    --detector-bundle "$R/priority6_ccepcoreg_v1_1/full/bundles/$det/bundle.npz" \
+    --source-bundle "$R/priority6_ccepcoreg_v1_1/full/bundles/$src/bundle.npz" \
     --source-forward-dir "$R/hcp_hippunfold_forward_v1_1/$src" \
-    --cache-root "$R/priority6_ccepcoreg_v1_1/cache" \
-    --calibration-report "$R/empirical_calibration_continuous_fp_v1/report.json" \
+    --cache-root "$R/priority6_ccepcoreg_v1_1/full/cache" \
+    --calibration-report "$R/empirical_calibration_continuous_fp_v1_1/full/report.json" \
     --detector-subject "$det" \
     --source-subject "$src" \
-    --output "$R/priority7b_v2/pairs/${det}__${src}"
+    --output "$R/priority7b_cortical_method_control_v2/pairs/${det}__${src}"
 done
 
 python workflows/summarize_injection_benchmark.py \
   --config configs/priority7b_cortical_method_control_v2.json \
-  --pair-root "$R/priority7b_v2/pairs" \
-  --output "$R/priority7b_v2/summary"
+  --pair-root "$R/priority7b_cortical_method_control_v2/pairs" \
+  --output "$R/priority7b_cortical_method_control_v2/summary"
 ```
 
 ### Stage 8: CCEP anatomical lobe, tissue-class and distance stratification (Table 3, Table S10)
@@ -301,8 +311,8 @@ python scripts/extended_analyses/ccep_anatomical_stratification.py \
   --audit "$R/ccepcoreg_priority6_status_v1/input_audit_v3.json" \
   --hcp-root "$D/hcp_ya" \
   --p6-session-csv "$R/priority6_ccepcoreg_v1_1/full/summary/session_consensus.csv" \
-  --p7b-consensus-csv "$R/priority7b_v2/summary/template_consensus_session_scores.csv" \
-  --p7b-patient-csv "$R/priority7b_v2/summary/patient_metrics.csv" \
+  --p7b-consensus-csv "$R/priority7b_cortical_method_control_v2/summary/template_consensus_session_scores.csv" \
+  --p7b-patient-csv "$R/priority7b_cortical_method_control_v2/summary/patient_metrics.csv" \
   --output "$R/extended_analyses_outputs/ccep_stratification"
 ```
 
@@ -312,7 +322,7 @@ python scripts/extended_analyses/blind_fastica_ablation.py \
   --config configs/priority7b_cortical_method_control_v2.json \
   --ccep-root "$D/ccepcoreg" \
   --audit "$R/ccepcoreg_priority6_status_v1/input_audit_v3.json" \
-  --frozen-consensus "$R/priority7b_v2/summary/template_consensus_session_scores.csv" \
+  --frozen-consensus "$R/priority7b_cortical_method_control_v2/summary/template_consensus_session_scores.csv" \
   --ccep-anatomy-csv "$R/extended_analyses_outputs/ccep_stratification/ccep_323_sessions_anatomy.csv" \
   --output "$R/extended_analyses_outputs/fastica_ablation" \
   --workers 16
@@ -325,19 +335,28 @@ python scripts/extended_analyses/ias_depth_balanced_benchmark.py \
   --p7-root "$R/priority7_method_benchmark_v1/full" \
   --ica-cache-dir "$R/extended_analyses_outputs/fastica_ablation/session_ica_cache" \
   --fastica-consensus-csv "$R/extended_analyses_outputs/fastica_ablation/fastica_ablation_consensus_scores.csv" \
+  --frozen-consensus "$R/priority7b_cortical_method_control_v2/summary/template_consensus_session_scores.csv" \
   --ccep-anatomy-csv "$R/extended_analyses_outputs/ccep_stratification/ccep_323_sessions_anatomy.csv" \
   --p6-session-csv "$R/priority6_ccepcoreg_v1_1/full/summary/session_consensus.csv" \
   --output "$R/extended_analyses_outputs/ias_benchmark" \
   --workers 16
 ```
 
-### Stage 11: Matched-background and multi-energy sensitivity (Sec. 3.5; Table S11)
+### Stage 11: Matched-background, rank/energy-matched cortical injection & pattern-overlap sensitivity (Sec. 3.5; Table S11)
 ```bash
 python scripts/extended_analyses/matched_background_energy_sensitivity.py \
   --config configs/priority7b_cortical_method_control_v2.json \
   --ica-cache-dir "$R/extended_analyses_outputs/fastica_ablation/session_ica_cache" \
   --ccep-anatomy-csv "$R/extended_analyses_outputs/ccep_stratification/ccep_323_sessions_anatomy.csv" \
   --out-dir "$R/extended_analyses_outputs/matched_bg_energy" \
+  --workers 24
+
+python scripts/extended_analyses/cortical_injection_and_overlap_control.py \
+  --config configs/priority7b_cortical_method_control_v2.json \
+  --cortical-forward-root "$R/hcp_forward_population_v3_1_r2" \
+  --ica-cache-dir "$R/extended_analyses_outputs/fastica_ablation/session_ica_cache" \
+  --ccep-anatomy-csv "$R/extended_analyses_outputs/ccep_stratification/ccep_323_sessions_anatomy.csv" \
+  --out-dir "$R/extended_analyses_outputs/cortical_injection_control" \
   --workers 24
 ```
 

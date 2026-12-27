@@ -45,12 +45,12 @@ def configure_style() -> None:
     mpl.rcParams.update(
         {
             "font.family": "DejaVu Sans",
-            "font.size": 8.0,
-            "axes.titlesize": 8.5,
-            "axes.labelsize": 8.0,
-            "xtick.labelsize": 7.4,
-            "ytick.labelsize": 7.4,
-            "legend.fontsize": 7.0,
+            "font.size": 8.2,
+            "axes.titlesize": 8.8,
+            "axes.labelsize": 8.2,
+            "xtick.labelsize": 7.6,
+            "ytick.labelsize": 7.6,
+            "legend.fontsize": 7.3,
             "axes.spines.top": False,
             "axes.spines.right": False,
             "axes.linewidth": 0.7,
@@ -136,10 +136,20 @@ def build_fig1_framework(geometry_npz: Path, out_dir: Path, dpi: int) -> None:
             n2[:, 1],
             angles="xy",
             scale_units="xy",
-            scale=0.16,
+            scale=0.11,
             color="#222222",
-            width=0.0032,
-            alpha=0.72,
+            width=0.0040,
+            alpha=0.82,
+        )
+        ax3.text(
+            xshift,
+            float(np.max(proj[:, 1])) + 2.2,
+            "Left" if hemi == "L" else "Right",
+            ha="center",
+            va="bottom",
+            fontsize=7.6,
+            fontweight="bold",
+            color="#222222",
         )
     ax3.autoscale_view()
     ax3.set_aspect("equal", adjustable="datalim")
@@ -152,8 +162,8 @@ def build_fig1_framework(geometry_npz: Path, out_dir: Path, dpi: int) -> None:
     )
     ax3.text(
         0.02,
-        0.02,
-        f"HippUnfold CA/subiculum midthickness\ncolor: anterior\u2013posterior coordinate\n{arrow_desc}",
+        0.01,
+        f"Reconstructed HCP-100610 CA/subiculum\ncolor: anterior\u2013posterior coordinate\n{arrow_desc}",
         transform=ax3.transAxes,
         fontsize=7.2,
     )
@@ -265,48 +275,62 @@ def build_fig2_geometry_setup(
         ax.scatter(
             scalp_mm[:, x_ax],
             scalp_mm[:, y_ax],
-            s=1.2,
-            color="#E2E2E2",
-            alpha=0.55,
+            s=1.4,
+            color="#C6C6C6",
+            alpha=0.65,
             rasterized=True,
         )
         ax.scatter(
             hipp_pos[:, x_ax],
             hipp_pos[:, y_ax],
-            s=2.2,
+            s=2.6,
             color=COLORS["purple"],
-            alpha=0.35,
+            alpha=0.45,
         )
         ax.scatter(
             xyz_mm[is_other, x_ax],
             xyz_mm[is_other, y_ax],
-            s=7,
-            color="#888888",
-            alpha=0.65,
+            s=9,
+            color="#555555",
+            alpha=0.80,
             marker=".",
         )
         ax.scatter(
             xyz_mm[is_64, x_ax],
             xyz_mm[is_64, y_ax],
-            s=14,
+            s=15,
             color=COLORS["blue"],
             marker="o",
             edgecolors="white",
-            linewidths=0.3,
+            linewidths=0.35,
         )
         ax.scatter(
             xyz_mm[is_inf, x_ax],
             xyz_mm[is_inf, y_ax],
-            s=24,
+            s=26,
             color=COLORS["red"],
             marker="D",
             edgecolors="white",
-            linewidths=0.4,
+            linewidths=0.45,
         )
         ax.set_aspect("equal", adjustable="box")
         ax.set_xlabel(xlabel)
         ax.set_ylabel(ylabel)
         ax.set_title(view_title, loc="left", pad=5, fontweight="bold")
+        if idx == 0:
+            ax.set_xlim(-120, 125)
+            ax.set_ylim(-102, 88)
+            ax.text(0.03, 0.93, "S", transform=ax.transAxes, fontsize=8.0, fontweight="bold", color="#333333")
+            ax.text(0.03, 0.04, "I", transform=ax.transAxes, fontsize=8.0, fontweight="bold", color="#333333")
+            ax.text(0.92, 0.04, "A", transform=ax.transAxes, fontsize=8.0, fontweight="bold", color="#333333")
+            ax.text(0.14, 0.04, "P", transform=ax.transAxes, fontsize=8.0, fontweight="bold", color="#333333")
+        else:
+            ax.set_xlim(-110, 110)
+            ax.set_ylim(-122, 125)
+            ax.text(0.03, 0.50, "L", transform=ax.transAxes, ha="left", va="center", fontsize=8.0, fontweight="bold", color="#333333")
+            ax.text(0.97, 0.50, "R", transform=ax.transAxes, ha="right", va="center", fontsize=8.0, fontweight="bold", color="#333333")
+            ax.text(0.50, 0.96, "A", transform=ax.transAxes, ha="center", va="top", fontsize=8.0, fontweight="bold", color="#333333")
+            ax.text(0.50, 0.03, "P", transform=ax.transAxes, ha="center", va="bottom", fontsize=8.0, fontweight="bold", color="#333333")
 
     fig.legend(
         handles=[
@@ -397,19 +421,19 @@ def build_fig2_geometry_setup(
                 title_prefix = "c   " if c_i == 0 else ""
                 ax.set_title(
                     f"{title_prefix}{ext}% active area",
-                    fontsize=7.6,
-                    fontweight="bold" if c_i == 0 else "normal",
+                    fontsize=8.2,
+                    fontweight="bold",
                     loc="left" if c_i == 0 else "center",
-                    pad=3,
+                    pad=4,
                 )
             if c_i == 0:
                 ax.set_ylabel(
-                    loc_label, fontsize=7.6, fontweight="bold", rotation=90, labelpad=4
+                    loc_label, fontsize=8.0, fontweight="bold", rotation=90, labelpad=4
                 )
             if r_i == 2 and c_i == 1:
                 ax.set_xlabel(
                     "Posterior \u2192 Anterior (left CA/subiculum sheet, Sagittal Y\u2013Z)",
-                    fontsize=7.2,
+                    fontsize=7.6,
                     labelpad=3,
                 )
 
@@ -458,8 +482,8 @@ def build_fig3_geometry_decomposition(root: Path, out_dir: Path, dpi: int) -> No
     w = 0.25
     for offset, col_prefix, label, color, hatch in [
         (-w, "R_E", "Retained $R_E$", COLORS["blue"], ""),
-        (0.0, "C_E", "Cancellation $C_E$", COLORS["sky"], "//"),
-        (w, "H_E", "Gain het. $H_E$", COLORS["orange"], ""),
+        (0.0, "C_E", "Directional ret. $C_E$", COLORS["sky"], "//"),
+        (w, "H_E", "Gain-het. ret. $H_E$", COLORS["orange"], ""),
     ]:
         med = 100.0 * q[f"{col_prefix}__median"].to_numpy(float)
         lo = 100.0 * q[f"{col_prefix}__ci95_low"].to_numpy(float)
@@ -528,7 +552,7 @@ def build_fig3_geometry_decomposition(root: Path, out_dir: Path, dpi: int) -> No
     xv = q.wave_cycles.to_numpy(float)
     for col_prefix, label, color, marker, ls in [
         ("R_E", "Retained power $R_E$", COLORS["blue"], "o", "-"),
-        ("C_E", "Cancellation $C_E$", COLORS["red"], "s", "--"),
+        ("C_E", "Directional/phase ret. $C_E$", COLORS["red"], "s", "--"),
     ]:
         y = 100.0 * q[f"{col_prefix}__median"].to_numpy(float)
         lo = 100.0 * q[f"{col_prefix}__ci95_low"].to_numpy(float)
@@ -678,25 +702,28 @@ def build_fig4_confounding(root: Path, out_dir: Path, dpi: int) -> None:
     q = (
         ctrl[ctrl.endpoint == "integrated_pca3"]
         .set_index("restriction")
-        .reindex(["empirical_covariance", "smooth", "support", "sparse_k4", "unrestricted"])
+        .reindex(["unrestricted", "empirical_covariance", "smooth", "support", "sparse_k4"])
     )
-    lab = ["Covariance", "Smooth", "Support", "Sparse (k=4)", "Unrestricted"]
-    x = np.arange(len(q))
+    lab = ["Unrestricted", "Covariance", "Smooth", "Support", "Sparse (k=4)", "Spatiotemp."]
+    x5 = np.arange(5)
+    x6 = np.arange(6)
     ax.bar(
-        x,
+        x5,
         100.0 * q.patient_equal_response_minus_baseline_conditional,
         width=0.58,
         color=COLORS["blue"],
         edgecolor="#333333",
         linewidth=0.4,
     )
-    ax.set_xticks(x, lab, rotation=48, ha="right")
-    ax.set_ylabel("Response \u2212 baseline\n(percentage points)", fontsize=7.3, color=COLORS["blue"])
+    ax.text(5, 0.8, "N/A", ha="center", va="bottom", fontsize=7.0, color="#555555", fontstyle="italic")
+    ax.set_xticks(x6, lab, rotation=48, ha="right")
+    ax.set_xlim(-0.6, 5.6)
+    ax.set_ylabel("Response \u2212 baseline\n(percentage points)", fontsize=7.5, color=COLORS["blue"])
     ax.tick_params(axis="y", colors=COLORS["blue"])
     ax.axhline(0, color="#888888", lw=0.8)
     ax2 = ax.twinx()
     ax2.plot(
-        x,
+        x5,
         100.0 * q.patient_equal_false_fire_fraction_median,
         marker="s",
         ls="--",
@@ -705,7 +732,7 @@ def build_fig4_confounding(root: Path, out_dir: Path, dpi: int) -> None:
     )
     ax2.set_ylim(-3, 106)
     ax2.set_ylabel(
-        "Control-positive fraction at\n0.10 threshold (%)", fontsize=7.3, color=COLORS["red"]
+        "Control-positive fraction at\n0.10 threshold (%)", fontsize=7.5, color=COLORS["red"]
     )
     ax2.tick_params(axis="y", colors=COLORS["red"])
     ax2.spines["right"].set_visible(True)
@@ -738,6 +765,7 @@ def build_fig5_empirical(root: Path, out_dir: Path, dpi: int) -> None:
     network = pd.read_csv(
         resolve_input(
             root,
+            "priority10_external_validation_v1/full/results/network_metrics.csv",
             "priority10_external_validation_v1/results/network_metrics.csv",
             "priority10_network_metrics.csv",
         )
@@ -795,25 +823,28 @@ def build_fig5_empirical(root: Path, out_dir: Path, dpi: int) -> None:
     for i in x:
         ax.plot([i, i], [best[i], lda[i]], color="#CCCCCC", lw=0.75, zorder=0)
     ax.axhline(0.5, color="#888888", ls=":", lw=1.0)
-    ax.set_xticks(x[::2], [f"P{i+1}" for i in x[::2]])
+    ax.set_xticks(x, [f"P{i+1}" for i in x], rotation=45, ha="right", fontsize=7.0)
     ax.set_xlabel("Held-out patient")
     ax.set_ylabel("Early/middle-to-late AUC")
     ax.set_ylim(0.20, 0.90)
-    ax.legend(frameon=False, loc="lower left", fontsize=7.0)
+    ax.legend(frameon=False, loc="lower left", fontsize=7.2)
     panel_title(ax, "b", "Temporal block transfer")
 
     ax = axs[1, 0]
     patient_df = network.groupby("patient", as_index=True)[
         ["matched_filter_auc", "best_channel_auc", "fastica_bss_auc"]
     ].mean()
-    for key, lab, color, marker, ls in [
-        ("matched_filter_auc", "Matched filter", COLORS["green"], "o", ":"),
-        ("best_channel_auc", "Best scalp ch.", COLORS["grey"], "s", "--"),
-        ("fastica_bss_auc", "FastICA", COLORS["blue"], "^", "-."),
-    ]:
+    for (key, lab, color, marker, ls), xoff in zip(
+        [
+            ("matched_filter_auc", "Matched filter", COLORS["green"], "o", ":"),
+            ("best_channel_auc", "Best scalp ch.", COLORS["grey"], "s", "--"),
+            ("fastica_bss_auc", "FastICA", COLORS["blue"], "^", "-."),
+        ],
+        [-0.14, 0.0, 0.14],
+    ):
         pvals = patient_df[key].to_numpy(float)
-        xs = np.arange(len(patient_df))
-        ax.plot(xs, pvals, marker=marker, ls="none", ms=4.4, color=color, label=lab)
+        xs = np.arange(len(patient_df)) + xoff
+        ax.plot(xs, pvals, marker=marker, ls="none", ms=4.5, color=color, markeredgecolor="white", markeredgewidth=0.4, label=lab)
         ax.hlines(float(np.mean(pvals)), -0.4, len(patient_df) - 0.6, color=color, lw=1.2, ls=ls)
     ax.axhline(0.5, color="#888888", ls=":", lw=1.0)
     ax.set_xticks(np.arange(len(patient_df)), [f"P{i+1}" for i in range(len(patient_df))])
@@ -924,23 +955,36 @@ def build_fig6_benchmark(root: Path, out_dir: Path, dpi: int) -> None:
     panel_title(ax, "a", "Held-out sensitivity\u2013specificity curves")
 
     ax = axs[0, 1]
-    for m, _, col, _, mk in method_specs:
+    # Horizontal specificity dot-and-95%-CI plot at the 0.80 training sensitivity target (eliminates marker overlap)
+    y_b = np.arange(len(method_specs))[::-1]
+    b_labels = []
+    for idx, (m, lab, col, _, mk) in enumerate(method_specs):
         row = all323.loc[m]
-        ax.scatter(
-            float(row["mean_sensitivity"]),
-            float(row["mean_specificity"]),
-            s=46 if m != "fastica_bss" else 40,
-            color="white" if m == "fastica_bss" else col,
-            edgecolors=col,
-            linewidths=1.3 if m == "fastica_bss" else 0.7,
-            marker=mk,
+        sp = float(row["mean_specificity"])
+        lo_sp = float(row["spec_ci95_low"])
+        hi_sp = float(row["spec_ci95_high"])
+        sens_v = float(row["mean_sensitivity"])
+        is_inf_ref = m == "fastica_bss"
+        ax.errorbar(
+            sp,
+            y_b[idx],
+            xerr=[[max(0.0, sp - lo_sp)], [max(0.0, hi_sp - sp)]],
+            fmt=mk,
+            mfc="white" if is_inf_ref else col,
+            mec=col,
+            color=col,
+            capsize=2.0,
+            lw=1.1,
+            ms=4.6,
             zorder=4,
         )
-    ax.set_xlim(0.775, 0.820)
-    ax.set_ylim(0, 1.0)
-    ax.set_xlabel("Sensitivity at 0.80 training target")
-    ax.set_ylabel("Stimulation-control specificity")
-    panel_title(ax, "b", "Operating point (0.80 target)")
+        short_lab = lab.replace("FastICA base. K=7 (blind)", "FastICA base. K=7").replace("FastICA (inj.-informed)", "FastICA (inj.-inf. ref.)")
+        b_labels.append(f"{short_lab} ({sens_v:.2f})")
+    ax.axhline(0.5, color="#888888", ls="--", lw=0.8)
+    ax.set_yticks(y_b, b_labels, fontsize=6.9)
+    ax.set_xlim(0.0, 1.03)
+    ax.set_xlabel("Stimulation-control specificity (95% CI)")
+    panel_title(ax, "b", "Specificity at 0.80 target")
 
     ax = axs[1, 0]
     x = np.arange(len(method_specs))
@@ -993,9 +1037,9 @@ def build_fig6_benchmark(root: Path, out_dir: Path, dpi: int) -> None:
 
     ax = axs[1, 1]
     selected_contrasts = [
-        (contr_ias, "sparse_l1", "fastica_baseline_k7_blind_contrast", "auc_advantage", "Sparse L1 vs. blind FastICA (AUC)"),
-        (contr_ias, "sparse_l1", "fastica_baseline_k7_blind_contrast", "specificity_advantage", "Sparse L1 vs. blind FastICA (spec.)"),
-        (contr_ias, "ias_depth_balanced_iso", "fastica_baseline_k7_blind_contrast", "auc_advantage", "IAS vs. blind FastICA (AUC)"),
+        (contr_ias, "sparse_l1", "fastica_baseline_k7_blind_contrast", "auc_advantage", "Sparse L1 vs. base. K=7 ICA (AUC)"),
+        (contr_ias, "sparse_l1", "fastica_baseline_k7_blind_contrast", "specificity_advantage", "Sparse L1 vs. base. K=7 ICA (spec.)"),
+        (contr_ias, "ias_depth_balanced_iso", "fastica_baseline_k7_blind_contrast", "auc_advantage", "IAS vs. base. K=7 ICA (AUC)"),
         (contr_ias, "ias_depth_balanced_iso", "eloreta_type", "auc_advantage", "IAS vs. eLORETA-type (AUC)"),
         (contr_ias, "ias_depth_balanced_iso", "sparse_l1", "auc_advantage", "IAS vs. Sparse L1 (AUC)"),
         (contr_ica, "fastica_oracle_repro", "fastica_session_blind_ratio", "auc_advantage", "Inj.-inf. vs. sess.-blind ICA (AUC)"),
@@ -1087,15 +1131,17 @@ def build_figS1(root: Path, out_dir: Path, dpi: int) -> None:
         ("bilateral__whole__p1000", "Global bilateral", COLORS["red"], "s", "--"),
     ]:
         q = ori[(ori.support_id == sup) & (ori.regime == "zero_phase")].sort_values("mismatch_angle_degrees")
-        x = q.mismatch_angle_degrees.to_numpy(float)
-        y = q["whitened_truth_projection_efficiency__median"].to_numpy(float)
-        lo = q["whitened_truth_projection_efficiency__bootstrap_median_ci95_low"].to_numpy(float)
-        hi = q["whitened_truth_projection_efficiency__bootstrap_median_ci95_high"].to_numpy(float)
+        x = np.concatenate(([0.0], q.mismatch_angle_degrees.to_numpy(float)))
+        y = np.concatenate(([1.0], q["whitened_truth_projection_efficiency__median"].to_numpy(float)))
+        lo = np.concatenate(([1.0], q["whitened_truth_projection_efficiency__bootstrap_median_ci95_low"].to_numpy(float)))
+        hi = np.concatenate(([1.0], q["whitened_truth_projection_efficiency__bootstrap_median_ci95_high"].to_numpy(float)))
         ax.errorbar(x, y, yerr=[y - lo, hi - y], marker=mk, ls=ls, color=col, capsize=2.5, label=lab, ms=4.5)
+    ax.set_xticks([0, 15, 30, 60, 90])
+    ax.set_ylim(-0.02, 1.08)
     ax.set_xlabel("Orientation mismatch (degrees)")
     ax.set_ylabel("Whitened projection efficiency")
-    ax.legend(frameon=False)
-    panel_title(ax, "a", "Orientation mismatch")
+    ax.legend(frameon=False, loc="upper right", fontsize=7.4)
+    panel_title(ax, "a", "Orientation mismatch (0\u00b0 ref. = 1.0)")
 
     ax = axs[1]
     q = inter[(inter.location == "whole") & (inter.target_extent == 1.0)].sort_values("wave_cycles")
@@ -1250,7 +1296,7 @@ def build_figS4(root: Path, out_dir: Path, dpi: int) -> None:
         color=COLORS["orange"],
         capsize=2.5,
         ms=5.0,
-        label="64+16 inferior/basal",
+        label="64+16 (80 ch) inferior/basal",
     )
     ax.set_xticks(xs, ["32", "64", "128", "185", "256", "339"], rotation=40, ha="right")
     ax.set_xlabel("Physical electrodes")
@@ -1355,6 +1401,7 @@ def build_figS5(root: Path, out_dir: Path, dpi: int) -> None:
 
     ax = axs[1]
     lobes = ["Parietal", "Frontal", "Temporal", "Cingulate", "Insula", "Occipital", "Mesial temporal"]
+    lobe_display = ["Parietal", "Frontal", "Lateral temporal", "Cingulate", "Insula", "Occipital", "Mesial temporal"]
     lbt = ccep_rep["lobe_by_tissue"]
     gr = np.array([lbt["gr_gr"].get(lobe, 0) for lobe in lobes], float)
     gw = np.array([lbt["gr_wh"].get(lobe, 0) for lobe in lobes], float)
@@ -1382,7 +1429,7 @@ def build_figS5(root: Path, out_dir: Path, dpi: int) -> None:
         linewidth=0.4,
         label="White\u2013white (n=90)",
     )
-    ax.set_yticks(yb, lobes, fontsize=7.2)
+    ax.set_yticks(yb, lobe_display, fontsize=7.5)
     ax.set_xlabel("Stimulation sessions (n = 323)")
     ax.legend(frameon=False, fontsize=7.0, loc="lower right")
     panel_title(ax, "b", "CCEP sites by lobe & tissue")
