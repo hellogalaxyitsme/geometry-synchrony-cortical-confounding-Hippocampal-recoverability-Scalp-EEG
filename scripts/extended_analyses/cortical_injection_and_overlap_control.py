@@ -358,8 +358,8 @@ def main() -> int:
     parser.add_argument("--cortical-forward-root", type=Path, default=deriv / "hcp_forward_population_v3_1_r2")
     parser.add_argument("--ica-cache-dir", type=Path, default=deriv / "extended_analyses_outputs/fastica_ablation/session_ica_cache")
     parser.add_argument("--ccep-anatomy-csv", type=Path, default=deriv / "extended_analyses_outputs/ccep_stratification/ccep_323_sessions_anatomy.csv")
-    parser.add_argument("--p7b-consensus", type=Path, default=None, help="Optional authoritative priority7b consensus CSV for reconciled tissue specificity contrasts")
-    parser.add_argument("--ias-consensus", type=Path, default=None, help="Optional authoritative IAS/FastICA consensus CSV for reconciled tissue specificity contrasts")
+    parser.add_argument("--p7b-consensus", type=Path, default=None, help="Optional primary priority7b consensus CSV for paired tissue-specificity contrasts")
+    parser.add_argument("--ias-consensus", type=Path, default=None, help="Optional primary IAS/FastICA consensus CSV for paired tissue-specificity contrasts")
     parser.add_argument("--workers", type=int, default=24)
     parser.add_argument("--out-dir", type=Path, required=True)
     args = parser.parse_args()
@@ -379,7 +379,7 @@ def main() -> int:
     in_dict_stems = {st for st, sid in stem_to_src_id.items() if sid in IN_DICTIONARY_SOURCE_IDS}
     out_dict_stems = {st for st, sid in stem_to_src_id.items() if sid not in IN_DICTIONARY_SOURCE_IDS}
 
-    # Anatomical subsets (reconciled: both 4-session cortical-parcel+hippocampus and 5-session incl. amygdala)
+    # Anatomical subsets (4-session cortical-parcel+hippocampus and 5-session incl. amygdala)
     anat_rows = list(csv.DictReader(args.ccep_anatomy_csv.open("r", encoding="utf-8", newline="")))
     mesial_4 = {r["stem"] for r in anat_rows if r["nearest_gm_lobe"] == "Mesial temporal" or int(r["voxel_fs_code"]) in (17, 53)}
     mesial_5 = {r["stem"] for r in anat_rows if r["nearest_gm_lobe"] == "Mesial temporal" or int(r["voxel_fs_code"]) in (17, 53, 18, 54)}
@@ -492,8 +492,8 @@ def main() -> int:
                 )
 
     # Leave-one-patient-out specificity at 0.80 target on cross_class 1.0x using the same
-    # patient-equal threshold calibration as Table 3 and Table S10. When authoritative consensus
-    # CSVs are provided, use them directly so Tables S10 and S12 reconcile identically.
+    # patient-equal threshold calibration as Table 3 and Table S10. When primary consensus
+    # CSVs are provided, compute paired tissue-specificity contrasts on those session-level scores.
     spec_source: dict[str, dict[str, list[tuple[str, float, float]]]] = {m: defaultdict(list) for m in METHODS}
     if args.p7b_consensus is not None and args.ias_consensus is not None:
         for csv_path in (args.p7b_consensus, args.ias_consensus):

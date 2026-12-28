@@ -1,4 +1,4 @@
-# End-to-End Reproducibility Guide
+# Reproducibility Guide
 
 This guide documents exact command-line invocations (matching each script's `argparse`
 interface), versioned configuration files (`configs/`), prerequisite inputs,

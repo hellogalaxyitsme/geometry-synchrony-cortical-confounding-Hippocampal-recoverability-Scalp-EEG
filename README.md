@@ -1,7 +1,7 @@
 # Recoverability of hippocampal activity from scalp EEG: analysis code
 
 This repository contains the numerical analysis source code, versioned study
-configuration files, code-level validation tests and end-to-end reproduction
+configuration files, code-level validation tests and step-by-step reproduction
 instructions for:
 
 > The role of geometry, synchrony, and cortical confounding in the recoverability of
@@ -43,6 +43,7 @@ scripts/                    standalone figure regeneration (plot_figures.py), su
                             extended numerical analyses (scripts/extended_analyses/)
 configs/                    versioned study configuration JSONs, 50-subject HCP-YA ID
                             list, and synthetic validation fixture (phase_ensembles_v1.json)
+results/                    anonymized aggregate statistical contrast and sensitivity tables
 environment/                recorded direct scientific Python dependencies
 manifests/                  SHA-256 source-file integrity manifest
 ```
