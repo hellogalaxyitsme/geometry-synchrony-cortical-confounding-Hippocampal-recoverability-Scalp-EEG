@@ -374,6 +374,9 @@ python scripts/extended_analyses/cortical_injection_and_overlap_control.py \
 ```
 Anonymized aggregate outputs for direct inspection are included in `results/cortical_injection_and_overlap_summary.csv`, `results/tissue_paired_specificity_contrasts.csv`, and `results/paired_contrasts_all_44.csv`.
 
+> **Numerical note on MNE and eLORETA-type cross-class AUCs across Stage 8 and Stage 11:**
+> Sparse $\ell_1$, depth-balanced IAS, LCMV, hierarchical sparse-group, and blind baseline FastICA ($K=7$) reproduce the primary Stage 8/10 cross-class AUCs to three decimal places (`0.847`, `0.835`, `0.811`, `0.808`, `0.712`). By contrast, MNE and eLORETA-type show small run-to-run numerical differences between the primary Stage 8 run (`results/tissue_paired_specificity_contrasts.csv`, Table 3, Table S10, Table S12 Panel B: e.g., pooled AUC `0.547` / `0.566`, $n=112$ `0.617` / `0.643`) and the independent Stage 11 recomputation (`results/cortical_injection_and_overlap_summary.csv`, Table S11, Table S12 Panel A: pooled AUC `0.560` / `0.543`, $n=112$ `0.605` / `0.588`). Direct pair-level diagnostics confirmed that this arises from whitening by the rank-3 three-PC baseline covariance (with $10^{-9}$ eigenvalue floor), which yields an ill-conditioned whitened sensor Gram matrix (singular-value ratio $\sim 10^{-19}$ crossing the $10^{-12}$ pseudoinverse cutoff) and makes only the baseline-score term sensitive to BLAS/LAPACK floating-point summation order. Both implementations use identical parameters and remain near chance across all runs and anatomical subsets.
+
 ### Stage 12: Montage, head-model and coupling robustness (Sec. 3.6; Tables S8--S9)
 ```bash
 mapfile -t S < "$SUBS"

@@ -984,7 +984,7 @@ def build_fig6_benchmark(root: Path, out_dir: Path, dpi: int) -> None:
     ax.axhline(0.5, color="#888888", ls="--", lw=0.8)
     ax.set_yticks(y_b, b_labels, fontsize=7.6)
     ax.set_xlim(0.0, 1.03)
-    ax.set_xlabel("Stimulation-control specificity (95% CI)")
+    ax.set_xlabel("Stimulation specificity (95% CI)")
     panel_title(ax, "b", "Specificity at 0.80 target")
 
     ax = axs[1, 0]
@@ -1029,7 +1029,7 @@ def build_fig6_benchmark(root: Path, out_dir: Path, dpi: int) -> None:
         lw=0.7,
     )
     ax.axhline(0.5, color="#888888", ls=":", lw=1.0)
-    ax.set_xticks(x, [lab for _, lab, *_ in method_specs], rotation=48, ha="right", fontsize=7.0)
+    ax.set_xticks(x, [lab for _, lab, *_ in method_specs], rotation=48, ha="right", fontsize=7.6)
     ax.set_ylim(0, 1.22)
     ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax.set_ylabel("Discrimination AUC")
@@ -1068,7 +1068,7 @@ def build_fig6_benchmark(root: Path, out_dir: Path, dpi: int) -> None:
         ylabels.append(text_lab)
     ax.axvline(0, color="#888888", ls=":", lw=1.0)
     ax.set_yticks(y_pos, ylabels, fontsize=7.6)
-    ax.set_ylim(-1.35, 5.55)
+    ax.set_ylim(-2.15, 5.55)
     ax.set_xlabel("Mean paired advantage (95% CI)")
     ax.legend(
         handles=[
@@ -1076,11 +1076,12 @@ def build_fig6_benchmark(root: Path, out_dir: Path, dpi: int) -> None:
             Line2D([0], [0], marker="o", ls="none", mfc="white", mec="#777777", ms=4.5, label="Holm-adj. $p \\geq 0.05$"),
         ],
         frameon=False,
-        fontsize=7.5,
-        loc="lower center",
-        ncol=2,
-        columnspacing=0.8,
+        fontsize=7.3,
+        loc="lower right",
+        bbox_to_anchor=(1.0, 0.01),
+        ncol=1,
         handletextpad=0.3,
+        labelspacing=0.25,
     )
     panel_title(ax, "d", "Patient-paired contrasts")
 
